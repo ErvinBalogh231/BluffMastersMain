@@ -1,0 +1,53 @@
+<div class="container">
+    <h2 class="text-center mb"></h2>
+
+    <!-- Not in a lobby yet -->
+    @if (!gameLobbyId) {
+    <h3>Game Lobbies:</h3>
+    <div>
+        <ul>
+            <li *ngFor="let lobby of gameLobbies">
+                {{lobby}}
+            </li>
+        </ul>
+    </div>
+
+    <div class="mb-4">
+        <input type="text" class="form-control" placeholder="Enter your name" [(ngModel)]="playerNameInput">
+    </div>
+
+    <div class="mb-4">
+        <button class="btn btn-primary" (click)="createGameLobby()">
+            Create Game Lobby
+        </button>
+    </div>
+
+    <div class="mb-4">
+        <input type="text" class="form-control" placeholder="Enter Game Lobby ID" [(ngModel)]="gameLobbyIdInput">
+        <button class="btn btn-primary" (click)="joinGameLobby()">
+            Join to Game Lobby
+        </button>
+    </div>
+    }
+
+    <!-- In a lobby -->
+    @if (gameLobbyId) {
+    <p id="gameLobbiesIdDisplay">You are in game lobby: <strong>{{gameLobbyId}}</strong></p>
+
+    <h3>Your name in the lobby:</h3>
+    <p>{{playerName}}</p>
+
+    <h3>Players in the lobby:</h3>
+    <ul>
+        <li *ngFor="let player of players">
+            {{player}}
+        </li>
+    </ul>
+
+    <div class="mb-4">
+        <button class="btn btn-primary" (click)="leaveGameLobby()">
+            Leave Game Lobby
+        </button>
+    </div>
+    }
+</div>
