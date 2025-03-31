@@ -1,4 +1,5 @@
 using BluffMasters;
+using BluffMasters.Services;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,8 @@ builder.Services.AddCors(o =>
 });
 
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<UserConnectionService>();
+builder.Services.AddSingleton<GameService>();
 
 var app = builder.Build();
 
