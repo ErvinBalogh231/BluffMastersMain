@@ -2,6 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { SignalrService } from '../../services/signalr.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { GameState } from '../../models/game-state';
+import { PlayerAction } from '../../models/player-action';
+import { ActionType } from '../../enums';
 
 @Component({
   selector: 'app-game-lobby-manager',
@@ -13,12 +16,17 @@ import { CommonModule } from '@angular/common';
 
 export class GameLobbyManagerComponent implements OnInit {
 
+  IsSignalRConnectionEstablished: boolean = false;
+
   playerNameInput = '';
   gameLobbyIdInput = '';
-  players: string[] = [];
-  gameLobbies: string[] = [];
+  lobbyState: GameState | null = null;
   gameLobbyId: string | null = null;
+  gameLobbies: string[] = [];
   playerName = '';
+
+  playerAction: ActionType | null = null;
+  betInput = 0;
 
   constructor(private signalrService: SignalrService) {}
 
@@ -26,32 +34,39 @@ export class GameLobbyManagerComponent implements OnInit {
     this.connectSignalIr();
   }
 
-  private connectSignalIr(): void {
-    this.signalrService.startConnection().then(() => {
+  connectSignalIr(): void {
+    this.signalrService.startConnection(this.playerNameInput).then(() => {
 
       this.signalrService.getHubConnection().on('LeaveGameLobby',
         (gameLobbies: string[]) => {
           this.gameLobbyId = null;
-          this.players = [];
+          this.lobbyState = null;
           this.gameLobbies = gameLobbies;
         });
 
       this.signalrService.getHubConnection().on('JoinGameLobby',
-        (joinedLobbyId: string, players: string[]) => {
+        (joinedLobbyId: string, lobbyState: GameState) => {
           this.gameLobbies = [];
           this.gameLobbyIdInput = '';
           this.gameLobbyId = joinedLobbyId;
-          this.players = players;
+          this.lobbyState = lobbyState;
+
+          console.log('Joined lobby: ' + this.gameLobbyId);
+          console.log('Lobby state: ' + JSON.stringify(this.lobbyState));
         });
 
-        this.signalrService.getHubConnection().on('ReceivePlayerList', 
-          (players: string[]) => {
-            this.players = players;
+        this.signalrService.getHubConnection().on('ReceiveGameState', 
+          (lobbyState: GameState) => {
+            this.lobbyState = lobbyState;
+
+            console.log('Lobby state: ' + JSON.stringify(this.lobbyState));
           });
 
       this.signalrService.getHubConnection().on('ReceiveGameLobbies',
         (gameLobbies: string[]) => {
           this.gameLobbies = gameLobbies;
+
+          console.log('Available game lobbies: ' + JSON.stringify(this.gameLobbies));
         });
       
     }).catch((err) => {
@@ -74,6 +89,19 @@ export class GameLobbyManagerComponent implements OnInit {
   leaveGameLobby(): void {
     if (this.gameLobbyId) {
       this.signalrService.leaveGameLobby(this.gameLobbyId, this.playerName);
+    }
+  }
+
+  sendPlayerAction(playerAction: ActionType): void {
+    if (this.gameLobbyId) {
+      const action: PlayerAction = {
+        playerName: this.playerName,
+        gameLobbyId: this.gameLobbyId,
+        action: playerAction,
+        bet: this.betInput
+      };
+      this.signalrService.playerAction(action);
+      this.betInput = 0;
     }
   }
 

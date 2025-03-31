@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+import { PlayerAction } from '../models/player-action';
 
 @Injectable({
   providedIn: 'root'
@@ -7,7 +8,7 @@ import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 
 export class SignalrService {
 
-  private readonly hubConnection: HubConnection;
+  private hubConnection: HubConnection;
 
   constructor() {
     this.hubConnection = new HubConnectionBuilder()
@@ -15,15 +16,16 @@ export class SignalrService {
       .build();
   }
 
-  //Component will use this method to get the hub connection
+  //Components use this method to get the hub connection
   getHubConnection(): HubConnection {
     return this.hubConnection;
   }
 
-  async startConnection(): Promise<void> {
+  async startConnection(username: string): Promise<void> {
     try {
       await this.hubConnection.start();
       console.log('Connection started');
+      await this.hubConnection.invoke('RegisterUser', username); // Replace 'PlayerName' with the actual player name
     } catch (err) {
       console.error('Error while starting connection: ' + err);
     }
@@ -62,6 +64,15 @@ export class SignalrService {
       console.log(`A new game lobby created`);
     } catch (err) {
       console.error('Error while creating game lobby: ' + err);
+    }
+  }
+
+  async playerAction(playerAction: PlayerAction): Promise<void> {
+    try {
+      await this.hubConnection.invoke('PlayerAction', playerAction);
+      console.log('Player action:' + JSON.stringify(playerAction));
+    } catch (err) {
+      console.error('Error while sending player action: ' + err);
     }
   }
 }
