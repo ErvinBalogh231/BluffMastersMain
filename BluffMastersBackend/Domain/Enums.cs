@@ -1,4 +1,4 @@
-﻿namespace BluffMasters.Enums
+﻿namespace BluffMasters.Domain
 {
     public enum Hand
     {
@@ -21,8 +21,7 @@
         Flop,
         Turn,
         River,
-        Showdown,
-        Finished
+        Showdown
     }
 
     public enum ActionType

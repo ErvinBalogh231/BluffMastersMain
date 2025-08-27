@@ -1,4 +1,4 @@
-﻿namespace BluffMasters.Models
+﻿namespace BluffMasters.Domain.Entities
 {
     public class Player
     {

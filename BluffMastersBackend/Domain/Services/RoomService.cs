@@ -1,10 +1,10 @@
-﻿using BluffMasters.Enums;
-using BluffMasters.Models;
+﻿using BluffMasters.Domain.Entities;
 
-namespace BluffMasters.Managers
+namespace BluffMasters.Domain.Services
 {
-    public class GameLobbyManager
+    public class RoomService
     {
+        //TODO: change List to some thread safe data structure
         public List<Player> PlayersAtTable { get; set; } = [];
         public List<Player> PlayersPlaying { get; set; } = [];
         public Player CurrentPlayer { get; set; } = new();
@@ -16,13 +16,13 @@ namespace BluffMasters.Managers
         public int CurrentBet { get; set; }
         public ActionType LastAction { get; set; }
         public GameStage GameState { get; set; } = GameStage.PreFlop;
+        public bool IsGameRunning { get; set; } = false;
 
         private DeckManager _deckManager;
 
-        public GameLobbyManager()
+        public RoomService()
         {
             _deckManager = new DeckManager();
-            
         }
 
         public void InitializeRound()
@@ -51,17 +51,38 @@ namespace BluffMasters.Managers
             CurrentPlayer = SmallBlind;
         }
 
+        public void StartGame()
+        {
+            IsGameRunning = true;
+            InitializeRound();
+        }
+
+        public void StopGame()
+        {
+            IsGameRunning = false;
+            PlayersPlaying.Clear();
+            CardsOnDeck.Clear();
+            Pot = 0;
+            CurrentBet = 0;
+            GameState = GameStage.PreFlop;
+        }
+
         public void PlayerAction(PlayerAction playerAction)
         {
             switch (playerAction.Action)
             {
+                // If player folds he ll be removed from the active players list
                 case ActionType.Fold:
                     PlayersPlaying.Remove(CurrentPlayer);
                     break;
 
+                // Nothing happens, next players turn
                 case ActionType.Check:
                     break;
 
+                // Players current bet become the same as the stage current bet
+                // which is added to the players round total bet and to the pot too
+                // same time subtracted from the player s chips
                 case ActionType.Call:
                     CurrentPlayer.CurrentBet = CurrentBet;
                     CurrentPlayer.TotalBet += CurrentBet;
@@ -69,6 +90,8 @@ namespace BluffMasters.Managers
                     CurrentPlayer.Chips -= CurrentBet;
                     break;
 
+                // same, but here the players choose the bet
+                // TODO: validate that it cannot be less than the current bet
                 case ActionType.Raise:
                     CurrentPlayer.CurrentBet = playerAction.Bet;
                     CurrentPlayer.TotalBet += playerAction.Bet;
@@ -80,8 +103,18 @@ namespace BluffMasters.Managers
 
             LastAction = playerAction.Action;
             CurrentPlayer.IsActionCompleted = true;
+
+            // if all player finished at the stage, move to next stage
             if (PlayersPlaying.All(x => x.IsActionCompleted == true))
             {
+                // if all players folded or end of the round -> check winner and start a new round
+                if (GameState == GameStage.Showdown || PlayersPlaying.Count < 2)
+                {
+                    Winner = HandRankingService.GetWinner(PlayersPlaying);
+                    InitializeRound();
+                    return;
+                }
+
                 GameState = GetNextGameState();
                 PlayersPlaying.ForEach(player => player.IsActionCompleted = false);
                 CurrentPlayer = SmallBlind;
@@ -93,7 +126,7 @@ namespace BluffMasters.Managers
         }
 
         
-        private Player GetNextPlayer(Player currentPlayer)
+        public Player GetNextPlayer(Player currentPlayer)
         {
             if (currentPlayer == null || !PlayersPlaying.Any()) return SmallBlind;
 
@@ -120,16 +153,12 @@ namespace BluffMasters.Managers
                     return GameStage.Showdown;
 
                 case GameStage.Showdown:
-                    Winner = HandRankingManager.GetWinner(PlayersPlaying);
-                    return GameStage.Finished;
-
-                case GameStage.Finished:
-                    InitializeRound();
                     return GameStage.PreFlop;
 
                 default:
                     return GameStage.PreFlop;
             }
         }
+
     }
 }

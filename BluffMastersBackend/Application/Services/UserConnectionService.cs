@@ -1,13 +1,12 @@
-﻿namespace BluffMasters.Services
+﻿namespace BluffMasters.Application.Services
 {
     using System.Collections.Concurrent;
 
+    // Class is used to map usernames to ConnectionIds (which used by signalR)
     public class UserConnectionService
     {
-        // Maps username to a list of ConnectionIds (if user logged in from multiple devices)
         private static readonly ConcurrentDictionary<string, List<string>> _userConnections = new();
 
-        // Add a connection for a user
         public void AddConnection(string username, string connectionId)
         {
             _userConnections.AddOrUpdate(
@@ -20,7 +19,6 @@
                 });
         }
 
-        // Remove a connection
         public void RemoveConnection(string username, string connectionId)
         {
             if (_userConnections.TryGetValue(username, out var connections))
@@ -33,7 +31,7 @@
             }
         }
 
-        // Get all connections for a user
+        // It needs because one username can establish multiple connection IDs (i.e. from multiple devices)
         public List<string> GetConnections(string username)
         {
             return _userConnections.TryGetValue(username, out var connections)

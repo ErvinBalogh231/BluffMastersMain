@@ -1,9 +1,8 @@
-﻿using BluffMasters.Models;
-using BluffMasters.Enums;
+﻿using BluffMasters.Domain.Entities;
 
-namespace BluffMasters.Managers
+namespace BluffMasters.Domain.Services
 {
-    public static class HandRankingManager
+    public static class HandRankingService
     {
         public static Player GetWinner(List<Player> playerHands)
         {

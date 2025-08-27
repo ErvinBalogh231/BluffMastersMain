@@ -1,13 +1,12 @@
-﻿using BluffMasters.Managers;
-using BluffMasters.Models;
-using BluffMasters.Enums;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
+using BluffMasters.Domain.Entities;
+using BluffMasters.Domain.Services;
 
-namespace BluffMasters.Services
+namespace BluffMasters.Application.Services
 {
     public class GameService
     {
-        private static readonly ConcurrentDictionary<string, GameLobbyManager> _gameLobbies = new();
+        private static readonly ConcurrentDictionary<string, RoomService> _gameLobbies = new();
         private readonly ILogger<GameService> _log;
 
         public GameService(ILogger<GameService> log)
@@ -22,11 +21,12 @@ namespace BluffMasters.Services
 
             string gameLobbyId = Guid.NewGuid().ToString();
 
-            if (_gameLobbies.TryAdd(gameLobbyId, new GameLobbyManager()))
+            if (!_gameLobbies.TryAdd(gameLobbyId, new RoomService())) return string.Empty;
 
             if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
             {
                 gameLobbyManager.PlayersAtTable.Add(new Player { Username = playerName });
+
                 return gameLobbyId;
             }
 
@@ -40,6 +40,10 @@ namespace BluffMasters.Services
             if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
             {
                 gameLobbyManager.PlayersAtTable.Add(new Player { Username = playerName });
+                // Satrt game if there are at least 2 players at the table
+                if (gameLobbyManager.PlayersAtTable.Count > 1 && !gameLobbyManager.IsGameRunning)
+                    gameLobbyManager.StartGame();
+
                 return true;
             }
 
@@ -52,7 +56,22 @@ namespace BluffMasters.Services
 
             if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
             {
+                // First autofolds, if he was the current player move to next player
+                if (playerName == gameLobbyManager.CurrentPlayer.Username)
+                {
+                    gameLobbyManager.CurrentPlayer = gameLobbyManager.GetNextPlayer(gameLobbyManager.CurrentPlayer);
+                }
+                
+                gameLobbyManager.PlayersPlaying.RemoveAll(player => player.Username == playerName);
+                // Than leave table
                 gameLobbyManager.PlayersAtTable.RemoveAll(player => player.Username == playerName);
+
+                if (gameLobbyManager.PlayersAtTable.Count < 2)
+                {
+                    // If not enough players stop the lobby
+                    gameLobbyManager.StopGame();
+                }
+                
                 return true;
             }
 
@@ -84,7 +103,6 @@ namespace BluffMasters.Services
         public List<string> GetGameLobbies()
         {
             List<string> gameLobbies = _gameLobbies.Keys.ToList();
-            _log.LogInformation($"The following game lobbies are available:\n {string.Join(";\n", gameLobbies)}");
 
             return gameLobbies;
         }
@@ -93,17 +111,21 @@ namespace BluffMasters.Services
         {
             if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
             {
+                // TODO: Using DTO instead of the model
                 GameState gameState = new()
                 {
-                    PlayerList = gameLobbyManager.PlayersAtTable.Select(x => x.Username).ToList(),
+                    PlayersInLobby = gameLobbyManager.PlayersAtTable.Select(x => x.Username).ToList(),
+                    PlayersPlaying = gameLobbyManager.PlayersPlaying.Select(x => x.Username).ToList(),
                     CurrentPlayer = gameLobbyManager.CurrentPlayer.Username,
                     SmallBlind = gameLobbyManager.SmallBlind.Username,
                     BigBlind = gameLobbyManager.BigBlind.Username,
+                    Winner = gameLobbyManager.Winner.Username,
                     CardsOnDeck = gameLobbyManager.CardsOnDeck,
                     Pot = gameLobbyManager.Pot,
                     CurrentBet = gameLobbyManager.CurrentBet,
                     LastAction = gameLobbyManager.LastAction,
-                    CurrentGameStage = gameLobbyManager.GameState
+                    CurrentGameStage = gameLobbyManager.GameState,
+                    IsGameRunning = gameLobbyManager.IsGameRunning
                 };
 
                 _log.LogInformation
@@ -113,6 +135,18 @@ namespace BluffMasters.Services
                 return gameState;
             }
             return new GameState();
+        }
+
+        public string LocatePlayersLobby(string playerName)
+        {
+            foreach (var lobby in _gameLobbies)
+            {
+                if (lobby.Value.PlayersAtTable.Any(player => player.Username == playerName))
+                {
+                    return lobby.Key;
+                }
+            }
+            return string.Empty;
         }
         #endregion
 

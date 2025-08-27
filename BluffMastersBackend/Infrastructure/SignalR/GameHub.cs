@@ -1,11 +1,12 @@
-﻿using BluffMasters.Services;
-using Microsoft.AspNetCore.SignalR;
-using BluffMasters.Enums;
-using BluffMasters.Models;
-using System.Collections.Concurrent;
+﻿using Microsoft.AspNetCore.SignalR;
+using BluffMasters.Application.Services;
+using BluffMasters.Domain.Entities;
+using BluffMasters.Domain;
+using Microsoft.AspNetCore.Authorization;
 
-namespace BluffMasters
+namespace BluffMasters.Infrastructure.SignalR
 {
+    [Authorize]
     public class GameHub : Hub
     {
         private UserConnectionService _userConnectionService;
@@ -24,27 +25,38 @@ namespace BluffMasters
         {
             _log.LogInformation($"Connection established with connection ID [{Context.ConnectionId}]");
 
-            await base.OnConnectedAsync();
-
-            if (_gameService.GetGameLobbies().Any())
-                await Clients.Caller.SendAsync("ReceiveGameLobbies", _gameService.GetGameLobbies());
-        }
-
-        public void RegisterUser(string username)
-        {
-            if (!string.IsNullOrEmpty(username))
+            if (!string.IsNullOrEmpty(Context.User?.Identity?.Name))
             {
+                // Map current connection ID with username
+                var username = Context.User?.Identity?.Name;
                 _userConnectionService.AddConnection(username, Context.ConnectionId);
                 _log.LogInformation($"Username [{username}] mapped with connection ID [{Context.ConnectionId}]");
+
+                await Clients.Caller.SendAsync("ConnectionEstablished");
+                if (_gameService.GetGameLobbies().Any())
+                {
+                    List<string> lobbies = _gameService.GetGameLobbies();
+                    await Clients.Caller.SendAsync("ReceiveGameLobbies", _gameService.GetGameLobbies());
+                }
             }
+
+            await base.OnConnectedAsync();
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
             _log.LogInformation($"Connection lost with connection ID [{Context.ConnectionId}]");
 
+            // First search the player based on connection Id
             string username = _userConnectionService.GetUsername(Context.ConnectionId);
 
+            // Than find in wich lobby the player is
+            string gameLobbyId = _gameService.LocatePlayersLobby(username);
+
+            // First try removing him from the lobby
+            await LeaveGameLobby(gameLobbyId, username);
+
+            // Then unmap him from connections
             if (!string.IsNullOrEmpty(username))
             {
                 _userConnectionService.RemoveConnection(username, Context.ConnectionId);
@@ -107,16 +119,12 @@ namespace BluffMasters
             // But players receive only their own hand (security reasons) when the game is initialized (when game is in pre flop stage, it was initialized)
             if (gameState.CurrentGameStage == GameStage.PreFlop)
             {
-                foreach (string player in gameState.PlayerList)
-                {
-                    await Task.WhenAll(gameState.PlayerList.Select(player =>
-                        Clients.Group(playerAction.GameLobbyId)
-                        .SendAsync("ReceivePlayerHand", player, _gameService.GetPlayerHand(playerAction.GameLobbyId, player))));
-                }
+                await Task.WhenAll(gameState.PlayersInLobby.Select(player =>
+                    Clients.Client(_userConnectionService.GetConnections(player).First())
+                    .SendAsync("ReceivePlayerHand", _gameService.GetPlayerHand(playerAction.GameLobbyId, player))
+                    ));
             }
         }
-
-
         #endregion
     }
 }

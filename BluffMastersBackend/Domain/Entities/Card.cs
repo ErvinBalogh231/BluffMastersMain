@@ -1,6 +1,4 @@
-﻿using BluffMasters.Enums;
-
-namespace BluffMasters.Models
+﻿namespace BluffMasters.Domain.Entities
 {
     public class Card
     {
