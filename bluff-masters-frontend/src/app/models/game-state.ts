@@ -2,13 +2,16 @@ import { ActionType, GameStage } from '../enums';
 import { Card } from './card';
 
 export interface GameState {
-    playerList: string[];
+    playersInLobby: string[];
+    playersPlaying: string[];
     currentPlayer: string;
     smallBlind: string;
     bigBlind: string;
+    winner: string;
     cardsOnDeck: Card[];
     pot: number;
     currentBet: number;
     lastAction: ActionType;
     currentGameStage: GameStage;
+    isGameRunning: boolean;
 }

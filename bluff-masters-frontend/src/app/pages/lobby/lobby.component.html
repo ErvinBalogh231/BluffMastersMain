@@ -1,0 +1,24 @@
+<h3>You are logged in as:</h3>
+<p>{{playerName}}</p>
+
+<h3>Game lobbies:</h3>
+<div>
+  <ul>
+    <li *ngFor="let lobby of gameLobbies">
+      {{lobby}}
+    </li>
+  </ul>
+</div>
+
+<div class="mb-4">
+  <button class="btn btn-primary" (click)="createGameLobby()">
+    Create game lobby
+  </button>
+</div>
+
+<div class="mb-4">
+  <input type="text" class="form-control" placeholder="Enter Game Lobby ID" [(ngModel)]="gameLobbyIdInput">
+  <button class="btn btn-primary" (click)="joinGameLobby()">
+    Join to game lobby
+  </button>
+</div>

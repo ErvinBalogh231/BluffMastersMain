@@ -1,18 +1,22 @@
 <div class="container">
     <h2 class="text-center mb"></h2>
 
-    @if (!IsSignalRConnectionEstablished) {
-        <div class="mb-4">
-            <input type="text" class="form-control" placeholder="Enter your name" [(ngModel)]="playerNameInput">
-            <button class="btn btn-primary" (click)="connectSignalIr()">
-                Connect to game hub
-            </button>
-        </div>
+    @if (!isSignalRConnectionEstablished) {
+    <div class="mb-4">
+        <input type="text" class="form-control" placeholder="Enter your name" [(ngModel)]="playerNameInput">
+        <button class="btn btn-primary" (click)="connectSignalIr()">
+            Connect to game hub
+        </button>
+    </div>
     }
 
     <!-- Not in a lobby yet -->
-    @if (!gameLobbyId && IsSignalRConnectionEstablished) {
-    <h3>Game Lobbies:</h3>
+    @if (!gameLobbyId && isSignalRConnectionEstablished) {
+
+    <h3>You are logged in as:</h3>
+    <p>{{playerName}}</p>
+
+    <h3>Game lobbies:</h3>
     <div>
         <ul>
             <li *ngFor="let lobby of gameLobbies">
@@ -23,14 +27,14 @@
 
     <div class="mb-4">
         <button class="btn btn-primary" (click)="createGameLobby()">
-            Create Game Lobby
+            Create game lobby
         </button>
     </div>
 
     <div class="mb-4">
         <input type="text" class="form-control" placeholder="Enter Game Lobby ID" [(ngModel)]="gameLobbyIdInput">
         <button class="btn btn-primary" (click)="joinGameLobby()">
-            Join to Game Lobby
+            Join to game lobby
         </button>
     </div>
     }
@@ -44,24 +48,36 @@
 
     <h3>Players in the lobby:</h3>
     <ul>
-        <li *ngFor="let player of lobbyState?.playerList">
+        <li *ngFor="let player of lobbyState?.playersInLobby">
             {{player}}: {{lobbyState?.pot}}
         </li>
     </ul>
 
-    <h3>Current Player:</h3>
+    <h3>Players in game:</h3>
+    <ul>
+        <li *ngFor="let player of lobbyState?.playersPlaying">
+            {{player}}: {{lobbyState?.pot}}
+        </li>
+    </ul>
+
+    @if (lobbyState?.isGameRunning)
+    {
+    <h3>Current player:</h3>
     <p>{{lobbyState?.currentPlayer}}</p>
 
-    <h3>Current Pot:</h3>
+    <h3>Winner:</h3>
+    <p>{{lobbyState?.winner}}</p>
+
+    <h3>Current pot:</h3>
     <p>{{lobbyState?.pot}}</p>
 
-    <h3>Current Bet:</h3>
+    <h3>Current bet:</h3>
     <p>{{lobbyState?.currentBet}}</p>
 
-    <h3>Current Round:</h3>
+    <h3>Current round:</h3>
     <p>{{lobbyState?.currentGameStage}}</p>
 
-    <h3>Last player Action:</h3>
+    <h3>Last player action:</h3>
     <p>{{lobbyState?.lastAction}}</p>
 
     <h3>Cards on deck:</h3>
@@ -73,33 +89,33 @@
 
     <h3>Cards in your hand:</h3>
     <ul>
-        <li *ngFor="let card of lobbyState?.playerCards[playerName]">
+        <li *ngFor="let card of cardsInHand">
             {{card.value}} of {{card.suit}}
         </li>
     </ul>
+    }
 
     <div class="mb-4">
         <button class="btn btn-primary" (click)="leaveGameLobby()">
-            Leave Game Lobby
+            Leave game lobby
         </button>
     </div>
     @if (lobbyState?.currentPlayer === playerName) {
-        <div class="mb-4">
-            <button class="btn btn-primary" (click)="sendPlayerAction('Check')">
-                Check
-            </button>
-            <button class="btn btn-primary" (click)="sendPlayerAction('Fold')">
-                Fold
-            </button>
-            <button class="btn btn-primary" (click)="sendPlayerAction('Call')">
-                Call
-            </button>
-            <input type="number" class="form-control" placeholder="Enter your bet" [(ngModel)]="betInput">
-            <button class="btn btn-primary" (click)="sendPlayerAction('Raise')">
-                Raise
-            </button>
-        </div>
+    <div class="mb-4">
+        <button class="btn btn-primary" (click)="sendPlayerAction('Check')">
+            Check
+        </button>
+        <button class="btn btn-primary" (click)="sendPlayerAction('Fold')">
+            Fold
+        </button>
+        <button class="btn btn-primary" (click)="sendPlayerAction('Call')">
+            Call
+        </button>
+        <input type="number" class="form-control" placeholder="Enter your bet" [(ngModel)]="betInput">
+        <button class="btn btn-primary" (click)="sendPlayerAction('Raise')">
+            Raise
+        </button>
+    </div>
     }
-    
     }
 </div>

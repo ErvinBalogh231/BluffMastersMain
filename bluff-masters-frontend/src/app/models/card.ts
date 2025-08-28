@@ -1,4 +1,4 @@
-import { Suit, Value } from '../enums';
+import { Suit, Value } from "../enums";
 
 export class Card {
     suit: Suit;

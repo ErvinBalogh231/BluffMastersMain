@@ -1,0 +1,43 @@
+<div class="login-container">
+  <h1>Poker Login</h1>
+  
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input 
+        type="text"
+        id="username"
+        formControlName="username"
+        [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+      <div *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" 
+           class="invalid-feedback">
+        Username is required
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input 
+        type="password" 
+        id="password" 
+        formControlName="password"
+        [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+      <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+           class="invalid-feedback">
+        Password is required
+      </div>
+    </div>
+
+    <button 
+      type="submit" 
+      class="btn btn-primary"
+      [disabled]="loginForm.invalid || loading">
+      <span *ngIf="!loading">Login</span>
+      <span *ngIf="loading">Logging in...</span>
+    </button>
+  </form>
+</div>

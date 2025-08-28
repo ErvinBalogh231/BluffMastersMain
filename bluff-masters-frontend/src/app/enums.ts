@@ -21,8 +21,7 @@ export type GameStage =
 | 'Flop'
 | 'Turn'
 | 'River'
-| 'Showdown'
-| 'Finished';
+| 'Showdown';
 
 export type Suit =
 'CLUBS'
