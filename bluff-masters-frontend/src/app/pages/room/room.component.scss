@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+}
+
+.room-container {
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  padding: 0;
+  
+  background-image: url('C:\\Users\\balog\\AngularProjects\\bluff-masters\\src\\assets\\background.png'); /* Adjusted path for Angular */
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: fixed;
+
+  opacity: 0.98;
+}

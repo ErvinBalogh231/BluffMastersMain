@@ -21,8 +21,8 @@ export const routes: Routes = [
   
   // Game room routes (lazy loaded with additional guards)
   { 
-    path: 'room/:id', 
-    loadChildren: () => import('./pages/room/room.module').then(r => r.RoomModule),
+    path: 'room/:roomId',
+    loadComponent: () => import('./pages/room/room.component').then(r => r.RoomComponent),
     canActivate: [AuthGuard],
     title: 'Game Room | Poker App'
   },

@@ -4,21 +4,21 @@
 <h3>Game lobbies:</h3>
 <div>
   <ul>
-    <li *ngFor="let lobby of gameLobbies">
-      {{lobby}}
+    <li *ngFor="let room of gameRooms">
+      {{room}}
     </li>
   </ul>
 </div>
 
 <div class="mb-4">
-  <button class="btn btn-primary" (click)="createGameLobby()">
+  <button class="btn btn-primary" (click)="createGameRoom()">
     Create game lobby
   </button>
 </div>
 
 <div class="mb-4">
-  <input type="text" class="form-control" placeholder="Enter Game Lobby ID" [(ngModel)]="gameLobbyIdInput">
-  <button class="btn btn-primary" (click)="joinGameLobby()">
+  <input type="text" class="form-control" placeholder="Enter Game Room ID" [(ngModel)]="roomIdInput">
+  <button class="btn btn-primary" (click)="joinGameRoom()">
     Join to game lobby
   </button>
 </div>

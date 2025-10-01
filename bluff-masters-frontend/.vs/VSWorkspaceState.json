@@ -7,10 +7,9 @@
     "\\src\\app\\pages",
     "\\src\\app\\pages\\lobby",
     "\\src\\app\\pages\\login",
-    "\\src\\app\\services",
-    "\\src\\components",
-    "\\src\\components\\game-lobby-manager"
+    "\\src\\app\\pages\\room",
+    "\\src\\app\\services"
   ],
-  "SelectedNode": "\\src\\app\\pages\\login\\login.component.ts",
+  "SelectedNode": "\\src\\app\\models\\player.ts",
   "PreviewInSolutionExplorer": false
 }

@@ -3,54 +3,56 @@ import { SignalRService } from '../../services/signalR.service';
 import { AuthService } from '../../services/auth-service.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-lobby',
   imports: [FormsModule, CommonModule],
-  providers: [SignalRService],
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.scss'
 })
 
 export class LobbyComponent implements OnInit {
   playerName: string = '';
-  gameLobbies: string[] = [];
+  gameRooms: string[] = [];
 
-  gameLobbyIdInput = '';
+  roomIdInput = '';
 
-  constructor(private signalRService: SignalRService, private authService: AuthService) { }
+  constructor(
+    private signalRService: SignalRService,
+    private authService: AuthService,
+    private router: Router
+  ) { }
 
   async ngOnInit() {
     try {
-
-      await this.signalRService.on<void>('ConnectionEstablished', () => {
+      await this.signalRService.on<string[]>('ReceiveGameRooms', (gameRooms: string[]) => {
         this.playerName = this.authService.currentUser$();
-        console.log('Got connection response from server');
-        console.log('Current user: ' + this.authService.currentUser$());
+        this.gameRooms = gameRooms;
+        console.log('Available game rooms (listener): ' + JSON.stringify(this.gameRooms));
       });
-
-      await this.signalRService.on<string[]>('ReceiveGameLobbies', (gameLobbies: string[]) => {
-        this.gameLobbies = gameLobbies;
-        console.log('Available game lobbies: ' + JSON.stringify(this.gameLobbies));
-      });
-
     }
     catch (error) {
       console.error('Failed to set up SignalR listeners:', error);
     }
 
+    this.initLobby();
   }
 
   async ngOnDestroy() {
-    await this.signalRService.off('ConnectionEstablished');
-    await this.signalRService.off('ReceiveGameLobbies');
-  }
-  
-  createGameLobby(): void {
-    this.signalRService.createGameLobby();
+    await this.signalRService.off('ReceiveGameRooms');
   }
 
-  joinGameLobby(): void {
-    this.signalRService.joinGameLobby(this.gameLobbyIdInput, this.authService.currentUser$());
+  initLobby(): void {
+    this.playerName = this.authService.currentUser$();
+    this.signalRService.getGameRooms();
+  }
+
+  createGameRoom(): void {
+    this.router.navigate(['/room', 'new']);
+  }
+
+  joinGameRoom(): void {
+    this.router.navigate(['/room', this.roomIdInput]);
   }
 }

@@ -64,22 +64,28 @@ export class SignalRService {
       .catch(err => console.error('Error while stopping SignalR connection: ' + err));
   }
 
-  async joinGameLobby(gameLobbyId: string, playerName: string): Promise<void> {
-      await this.hubConnection?.invoke('JoinGameLobby', gameLobbyId, playerName)
-      .then(() => console.log(`Joined to game lobby: ${gameLobbyId}`))
-      .catch(err => console.error('Error while joining to game lobby: ' + err));
+  async getGameRooms(): Promise<void> {
+    await this.hubConnection?.invoke('GetGameRooms')
+      .then(() => console.log('Requested game rooms from server...'))
+      .catch(err => console.error('Error while requesting game room list: ' + err));
   }
 
-  async leaveGameLobby(gameLobbyId: string, playerName: string): Promise<void> {
-    await this.hubConnection?.invoke('LeaveGameLobby', gameLobbyId, playerName)
-      .then(() => console.log(`Exiting from game lobby: ${gameLobbyId}`))
-      .catch(err => console.error('Error while leaving from game lobby: ' + err));
+  async joinGameRoom(gameRoomId: string): Promise<void> {
+      await this.hubConnection?.invoke('JoinGameRoom', gameRoomId)
+      .then(() => console.log(`Joined to game room: ${gameRoomId}`))
+      .catch(err => console.error('Error while joining to game room: ' + err));
   }
 
-  async createGameLobby(): Promise<void> {
-    await this.hubConnection?.invoke('CreateGameLobby')
-      .then(() => console.log(`A new game lobby created`))
-      .catch(err => console.error('Error while creating game lobby: ' + err));
+  async leaveGameRoom(): Promise<void> {
+    await this.hubConnection?.invoke('LeaveGameRoom')
+      .then(() => console.log(`Exiting from game room`))
+      .catch(err => console.error('Error while leaving from game room: ' + err));
+  }
+
+  async createGameRoom(): Promise<void> {
+    await this.hubConnection?.invoke('CreateGameRoom')
+      .then(() => console.log(`A new game room created`))
+      .catch(err => console.error('Error while creating game room: ' + err));
   }
 
   async playerAction(playerAction: PlayerAction): Promise<void> {

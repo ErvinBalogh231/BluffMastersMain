@@ -1,0 +1,81 @@
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  height: 64px;
+
+  .toolbar-left {
+    flex: 1;
+    
+    .app-name {
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+  }
+
+  .toolbar-center {
+    flex: 2;
+    display: flex;
+    justify-content: center;
+  }
+
+  .toolbar-right {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .avatar-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .avatar-initials {
+        color: white;
+        font-weight: 600;
+        font-size: 0.8rem;
+      }
+    }
+
+    .user-name {
+      color: white;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+  }
+
+  .exit-button {
+    color: white;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+}

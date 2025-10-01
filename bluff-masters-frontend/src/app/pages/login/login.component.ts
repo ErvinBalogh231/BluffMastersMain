@@ -4,7 +4,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth-service.service';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { SignalRService } from '../../services/signalR.service';
 
 @Component({
   selector: 'app-login',
@@ -20,7 +19,6 @@ export class LoginComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private signalRService: SignalRService,
     private router: Router,
     private route: ActivatedRoute
   ) {
@@ -63,7 +61,6 @@ export class LoginComponent {
           this.router.navigate(['/lobby']);
           this.loading = false;
         } catch (err) {
-          this.errorMessage = 'Failed to establish SignalR connection: ', err;
           console.error(this.errorMessage);
         }
       },
@@ -71,8 +68,6 @@ export class LoginComponent {
         this.loading = false;
         this.errorMessage = err || 'Login failed';
         console.error('Login error: ', this.errorMessage);
-        // Optionally redirect with error code
-        // this.router.navigate(['/login', { err: 'auth' }]);
       }
     });
   }
