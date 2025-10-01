@@ -7,14 +7,14 @@ import { Card } from '../../models/card';
 import { AuthService } from '../../services/auth-service.service';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Player } from '../../models/player';
 import { TableComponent } from "./components/table/table.component";
 
 @Component({
   selector: 'app-room',
-  imports: [FormsModule, CommonModule, TableComponent],
+  imports: [FormsModule, TableComponent],
   templateUrl: './room.component.html',
   styleUrl: './room.component.scss'
 })

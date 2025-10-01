@@ -2,12 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { SignalRService } from '../../services/signalR.service';
 import { AuthService } from '../../services/auth-service.service';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-lobby',
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule],
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.scss'
 })

@@ -4,9 +4,11 @@
 <h3>Game lobbies:</h3>
 <div>
   <ul>
-    <li *ngFor="let room of gameRooms">
-      {{room}}
-    </li>
+    @for (room of gameRooms; track room) {
+      <li>
+        {{room}}
+      </li>
+    }
   </ul>
 </div>
 

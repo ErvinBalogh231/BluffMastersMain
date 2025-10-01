@@ -6,29 +6,41 @@
 
   <h3>Players in the lobby:</h3>
   <ul>
-    <li *ngFor="let player of roomState?.playersInLobby">
-      {{player.username}}
-    </li>
+    @for (player of roomState?.playersInLobby; track player) {
+      <li>
+        {{player.username}}
+      </li>
+    }
   </ul>
 
   <h3>Players in game:</h3>
   <ul>
-    <li *ngFor="let player of roomState?.playersPlaying">
-      {{player.username}}: Cards -
-      <span *ngIf="player.cards?.length; else noCards">
-        <span *ngFor="let card of player.cards; let last = last">
-          {{ card.value }} of {{ card.suit }}<span *ngIf="!last">, </span>
+    @for (player of roomState?.playersPlaying; track player) {
+      <li>
+        {{player.username}}: Cards -
+        @if (player.cards?.length) {
+          <span>
+            @for (card of player.cards; track card; let last = $last) {
+              <span>
+                {{ card.value }} of {{ card.suit }}@if (!last) {
+                <span>, </span>
+              }
+            </span>
+          }
         </span>
-      </span>
-      <ng-template #noCards>—</ng-template>,
+      } @else {
+        —
+      }
+      ,
       Chips - {{player?.chips}},
       Current Bet - {{player?.currentBet}},
       Totalbet - {{player?.totalBet}},
       IsActionCompleted - {{player?.isActionCompleted}}
     </li>
-  </ul>
+  }
+</ul>
 
-  @if (roomState?.isGameRunning)
+@if (roomState?.isGameRunning)
   {
   <h3>Current player:</h3>
   <p>{{roomState?.currentPlayer}}</p>
@@ -50,25 +62,29 @@
 
   <h3>Cards on deck:</h3>
   <ul>
-    <li *ngFor="let card of roomState?.cardsOnDeck">
-      {{card.value}} of {{card.suit}}
-    </li>
+    @for (card of roomState?.cardsOnDeck; track card) {
+      <li>
+        {{card.value}} of {{card.suit}}
+      </li>
+    }
   </ul>
 
   <h3>Cards in your hand:</h3>
   <ul>
-    <li *ngFor="let card of player?.cards">
-      {{card.value}} of {{card.suit}}
-    </li>
+    @for (card of player?.cards; track card) {
+      <li>
+        {{card.value}} of {{card.suit}}
+      </li>
+    }
   </ul>
-  }
+}
 
-  <div class="mb-4">
-    <button class="btn btn-primary" (click)="leaveGameLobby()">
-      Leave game lobby
-    </button>
-  </div>
-  @if (roomState?.currentPlayer === player.username) {
+<div class="mb-4">
+  <button class="btn btn-primary" (click)="leaveGameLobby()">
+    Leave game lobby
+  </button>
+</div>
+@if (roomState?.currentPlayer === player.username) {
   <div class="mb-4">
     <button class="btn btn-primary" (click)="sendPlayerAction('Check')">
       Check
@@ -84,5 +100,5 @@
       Raise
     </button>
   </div>
-  }
+}
 </div>

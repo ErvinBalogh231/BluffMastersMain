@@ -1,15 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd, RouterOutlet, RouterModule } from '@angular/router';
 import { AuthService } from './services/auth-service.service';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-root',
   imports: [
-    CommonModule,
     RouterOutlet,
     RouterModule
-  ],
+],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
