@@ -8,15 +8,22 @@ export const routes: Routes = [
     path: 'login', 
     loadComponent: () => import('./pages//login/login.component').then(c => c.LoginComponent),
     canActivate: [UnauthGuard],
-    title: 'Login | Poker App'
+    title: 'Login'
   },
   
+  {
+    path: 'register',
+    loadComponent: () => import('./pages/registration/registration.component').then(c => c.RegistrationComponent),
+    canActivate: [UnauthGuard],
+    title: 'Register'
+  },
+
   // Protected routes
   { 
     path: 'lobby', 
     loadComponent: () => import('./pages/lobby/lobby.component').then(c => c.LobbyComponent),
     canActivate: [AuthGuard],
-    title: 'Lobby | Poker App'
+    title: 'Lobby'
   },
   
   // Game room routes (lazy loaded with additional guards)
@@ -24,7 +31,7 @@ export const routes: Routes = [
     path: 'room/:roomId',
     loadComponent: () => import('./pages/room/room.component').then(r => r.RoomComponent),
     canActivate: [AuthGuard],
-    title: 'Game Room | Poker App'
+    title: 'In Game'
   },
   
   // Redirects

@@ -1,0 +1,17 @@
+<div class="table-wrapper">
+  <div class="table-background">
+    <img src="poker-table.svg" height="400" width="800" />
+    <!-- 7 player seats -->
+    @for (player of getArrangedPlayers(); let i = $index; track i) {
+      <div class="player-seat seat-{{i}}">
+        <app-player-card [player]="getPlayerWithCards(player)"></app-player-card>
+      </div>
+    }
+    <!-- Community cards -->
+    <div class="community-cards">
+      @for (card of communityCards; let i = $index; track i) {
+        <app-card [card]="card"></app-card>
+      }
+    </div>
+  </div>
+</div>

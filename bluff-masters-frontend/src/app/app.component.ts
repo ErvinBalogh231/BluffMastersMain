@@ -1,14 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd, RouterOutlet, RouterModule } from '@angular/router';
 import { AuthService } from './services/auth-service.service';
+import { NavbarComponent } from "./core/components/navbar/navbar.component";
 
 
 @Component({
   selector: 'app-root',
   imports: [
     RouterOutlet,
-    RouterModule
-],
+    RouterModule,
+    NavbarComponent
+  ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
@@ -18,7 +20,7 @@ export class AppComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setupRouterEvents();
@@ -32,7 +34,7 @@ export class AppComponent implements OnInit {
       }
       if (event instanceof NavigationEnd) {
         this.loading = false;
-        this.checkAuthRedirect();
+        // this.checkAuthRedirect();
       }
     });
   }
@@ -52,11 +54,13 @@ export class AppComponent implements OnInit {
     }
   }
 
-  private checkAuthRedirect(): void {
-    if (this.authService.isAuthenticated$() && this.router.url.includes('/login')) {
-      this.router.navigate(['/lobby']);
-    } else if (!this.authService.isAuthenticated$() && !this.router.url.includes('/login')) {
-      this.router.navigate(['/login']);
-    }
-  }
+  // private checkAuthRedirect(): void {
+  //   if (this.authService.isAuthenticated$() && this.router.url.includes('/login')) {
+  //     this.router.navigate(['/lobby']);
+  //   } else if (!this.authService.isAuthenticated$()
+  //             && !this.router.url.includes('/login')
+  //             && !this.router.url.includes('/register')) {
+  //     this.router.navigate(['/login']);
+  //   }
+  // }
 }

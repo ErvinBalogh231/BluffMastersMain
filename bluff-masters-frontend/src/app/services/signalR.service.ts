@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, IHttpConnectionOptions } from '@microsoft/signalr';
-import { PlayerAction } from '../models/player-action';
+import { PlayerAction } from '../models/player-action.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +14,7 @@ export class SignalRService {
   private buildConnection(): void {
     try {
       const options: IHttpConnectionOptions = {
-        accessTokenFactory: () => localStorage.getItem('token') ?? ''
+        accessTokenFactory: () => sessionStorage.getItem('token') ?? ''
       };
 
       this.hubConnection = new HubConnectionBuilder()
@@ -64,9 +64,9 @@ export class SignalRService {
       .catch(err => console.error('Error while stopping SignalR connection: ' + err));
   }
 
-  async getGameRooms(): Promise<void> {
-    await this.hubConnection?.invoke('GetGameRooms')
-      .then(() => console.log('Requested game rooms from server...'))
+  async getGameRoomList(): Promise<void> {
+    await this.hubConnection?.invoke('GetGameRoomList')
+      .then(() => console.log('Requested game rooms from server'))
       .catch(err => console.error('Error while requesting game room list: ' + err));
   }
 
@@ -78,7 +78,7 @@ export class SignalRService {
 
   async leaveGameRoom(): Promise<void> {
     await this.hubConnection?.invoke('LeaveGameRoom')
-      .then(() => console.log(`Exiting from game room`))
+      .then(() => console.log(`Exited from game room`))
       .catch(err => console.error('Error while leaving from game room: ' + err));
   }
 

@@ -1,0 +1,11 @@
+﻿<div class="card-container" [class.flipped]="faceUp">
+  <div class="card-inner">
+    <div class="card-front">
+      <span class="card-value">{{ card?.value }}</span>
+      <span class="card-suit">{{ card?.suit }}</span>
+    </div>
+    <div class="card-back">
+      <!-- Hátlap design -->
+    </div>
+  </div>
+</div>

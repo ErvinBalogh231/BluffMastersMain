@@ -1,0 +1,9 @@
+﻿<mat-toolbar class="navbar">
+  <span class="navbar-font">Bluff Masters</span>
+  <span class="example-spacer"></span>
+  <span class="navbar-font">Felhasznalo</span>
+  <span class="example-spacer"></span>
+  <button matIconButton class="exit-icon" aria-label="Example icon-button with share icon">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>

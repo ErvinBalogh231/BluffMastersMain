@@ -4,13 +4,13 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth-service.service';
 import { ReactiveFormsModule } from '@angular/forms';
 
-
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   imports: [ReactiveFormsModule]
 })
+
 export class LoginComponent {
   loginForm: FormGroup;
   loading = false;
@@ -27,10 +27,9 @@ export class LoginComponent {
       password: ['', [Validators.required]]
     });
 
-    // Check for error parameter in URL
     this.route.params.subscribe(params => {
       if (params['err']) {
-        this.errorMessage = this.decodeError(params['err']);
+        this.errorMessage = this.decodeError(params['err']).toString();
       }
     });
   }
@@ -38,8 +37,7 @@ export class LoginComponent {
   private decodeError(errCode: string): string {
     const errors: {[key: string]: string} = {
       'auth': 'Authentication failed',
-      'session': 'Session expired',
-      'banned': 'Account suspended'
+      'session': 'Session expired'
     };
     return errors[errCode] || 'An error occurred';
   }
@@ -67,8 +65,12 @@ export class LoginComponent {
       error: (err) => {
         this.loading = false;
         this.errorMessage = err || 'Login failed';
-        console.error('Login error: ', this.errorMessage);
+        console.error('Error: ', this.errorMessage);
       }
     });
+  }
+
+  navigateToRegister(): void {
+    this.router.navigate(['/register']);
   }
 }

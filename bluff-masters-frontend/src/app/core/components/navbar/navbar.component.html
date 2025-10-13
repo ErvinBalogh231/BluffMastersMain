@@ -1,0 +1,20 @@
+<mat-toolbar class="navbar">
+  <span class="navbar-font">Bluff Masters</span>
+  <span class="example-spacer"></span>
+  
+  @if (userSignal() && userSignal().username) {
+    <img [src]="userSignal().avatarUrl" alt="avatar" class="navbar-avatar" />
+    <span class="navbar-font">{{ userSignal().username }}</span>
+    <span class="navbar-balance">
+    {{ userSignal().accountBalance }}
+    <mat-icon>currency_bitcoin</mat-icon>
+  </span>
+  <span class="example-spacer"></span>
+  }
+  
+  @if (shouldShowExitButton()) {
+    <button matIconButton class="exit-icon" aria-label="Exit button" (click)="onExit()">
+      <mat-icon>logout</mat-icon>
+    </button>
+  }
+</mat-toolbar>

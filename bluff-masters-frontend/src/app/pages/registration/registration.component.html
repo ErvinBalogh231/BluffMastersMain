@@ -1,0 +1,88 @@
+<div class="general-container">
+
+  <video autoplay preload="auto" muted loop playsinline id="bg-video">
+    <source src="/lobby-back-animated.mp4" type="video/mp4" />
+    Error: Your browser doesn't support the video tag.
+  </video>
+
+  <div class="reg-container">
+    <div class="reg-card">
+      <div class="reg-header">
+        <h2>Register</h2>
+        <p>Enter your details to create an account</p>
+      </div>
+
+      <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" class="reg-form" id="regForm" novalidate>
+        
+        <div class="form-content">
+          <div class="form-fields">
+            <div class="form-group">
+              <div class="input-wrapper">
+                <input type="text" id="username" formControlName="username" name="username" required>
+                <label for="username">Enter your username</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="input-wrapper">
+                <input type="password" id="password" formControlName="password" name="password" required>
+                <label for="password">Enter password</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="input-wrapper">
+                <input type="password" id="passwordre" formControlName="passwordre" name="passwordre" required>
+                <label for="passwordre">Verify password</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="input-wrapper">
+                <input type="email" id="email" formControlName="email" name="email" required>
+                <label for="email">Enter your e-mail</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="input-wrapper">
+                <input type="text" id="firstName" formControlName="firstName" name="firstName" required>
+                <label for="firstName">Enter your first name</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="input-wrapper">
+                <input type="text" id="lastName" formControlName="lastName" name="lastName" required>
+                <label for="lastName">Enter your last name</label>
+              </div>
+              <span class="error-message" id="usernameError">{{ errorMessage }}</span>
+            </div>
+          </div>
+
+          <div class="avatar-selector">
+            <h3>Choose your avatar</h3>
+            <div class="selected-avatar">
+              <img [src]="selectedAvatar" alt="Selected avatar" class="avatar-preview">
+            </div>
+            <div class="avatar-grid">
+              <div 
+                *ngFor="let avatar of availableAvatars" 
+                class="avatar-option" 
+                [class.selected]="selectedAvatar === avatar"
+                (click)="selectAvatar(avatar)">
+                <img [src]="avatar" [alt]="'Avatar ' + avatar" class="avatar-image">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="reg-btn">
+          <span class="btn-text">Register</span>
+          <span class="btn-loader"></span>
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+.card-container {
+  width: 60px;
+  height: 83px;
+  perspective: 600px;
+  display: inline-block;
+  margin: 4px;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.card-container.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  box-shadow: 1px 1px 1px 1px rgba(0, 0, 0, 0.39);
+  background: white;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.card-back-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.card-front {
+  background: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              linear-gradient(45deg, #11111154, #1313138e, #0f0f0f54) border-box;
+  justify-content: center;
+}
+
+.corner-info {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.top-left {
+  top: 8px;
+  left: 8px;
+}
+
+.card-value {
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.card-suit-small {
+  font-size: 0.7rem;
+  margin-top: 2px;
+}
+
+.center-suit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  bottom: 0;
+  right: 11px;
+}
+
+.card-suit-large {
+  font-size: 3.6rem;
+  font-weight: bold;
+}
+
+/* Szín osztályok */
+.red-suit .card-value,
+.red-suit .card-suit-small,
+.red-suit .card-suit-large {
+  color: #d32f2f;
+}
+
+.black-suit .card-value,
+.black-suit .card-suit-small,
+.black-suit .card-suit-large {
+  color: #0e0e0e;
+}

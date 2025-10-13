@@ -1,0 +1,11 @@
+﻿<mat-toolbar class="navbar">
+  <span class="navbar-font">Bluff Masters</span>
+  <span class="example-spacer"></span>
+  @if (userSignal() && userSignal().username) {
+    <span class="navbar-font">{{ userSignal().username }}</span>
+    <span class="example-spacer"></span>
+  }
+  <button matIconButton class="exit-icon" aria-label="Example icon-button with share icon">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>

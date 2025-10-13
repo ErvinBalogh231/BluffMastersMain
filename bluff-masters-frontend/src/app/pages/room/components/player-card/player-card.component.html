@@ -1,1 +1,23 @@
-<p>player-card works!</p>
+<div class="player-card-container">
+  <div class="player-info">
+    <img [src]="player!.avatarUrl" alt="avatar" class="player-avatar" />
+    <div class="player-meta " [ngClass]="{'main-player': isMainPlayer()}">
+      <div class="player-row">
+        <span class="player-name">{{ player!.username }}</span>
+        @if (player!.lastAction) {
+        <span class="player-action">{{ player!.lastAction }}</span>
+        }
+      </div>
+      <div class="player-row">
+        <span class="player-chips">{{ player!.chips }} <mat-icon>currency_bitcoin</mat-icon></span>
+        @if (player!.currentBet > 0) {
+        <span class="player-raise">+{{ player!.currentBet }}</span>
+        }
+      </div>
+    </div>
+    <div class="player-cards">
+      <app-card [card]="player!.cards[0]"></app-card>
+      <app-card [card]="player!.cards[1]"></app-card>
+    </div>
+  </div>
+</div>

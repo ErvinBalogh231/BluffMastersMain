@@ -3,13 +3,16 @@
     "",
     "\\src",
     "\\src\\app",
-    "\\src\\app\\models",
+    "\\src\\app\\core",
+    "\\src\\app\\core\\components",
+    "\\src\\app\\core\\components\\navbar",
     "\\src\\app\\pages",
-    "\\src\\app\\pages\\lobby",
-    "\\src\\app\\pages\\login",
     "\\src\\app\\pages\\room",
-    "\\src\\app\\services"
+    "\\src\\app\\pages\\room\\components",
+    "\\src\\app\\pages\\room\\components\\card",
+    "\\src\\app\\pages\\room\\components\\player-card",
+    "\\src\\app\\pages\\room\\components\\table"
   ],
-  "SelectedNode": "\\src\\app\\models\\player.ts",
+  "SelectedNode": "\\src\\app\\core\\components\\navbar",
   "PreviewInSolutionExplorer": false
 }

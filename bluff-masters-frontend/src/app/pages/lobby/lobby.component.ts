@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SignalRService } from '../../services/signalR.service';
 import { AuthService } from '../../services/auth-service.service';
 import { FormsModule } from '@angular/forms';
-
+import { RoomDetails } from '../../models/room-details.dto';
 import { Router } from '@angular/router';
 
 @Component({
@@ -13,10 +13,7 @@ import { Router } from '@angular/router';
 })
 
 export class LobbyComponent implements OnInit {
-  playerName: string = '';
-  gameRooms: string[] = [];
-
-  roomIdInput = '';
+  gameRooms: RoomDetails[] = [];
 
   constructor(
     private signalRService: SignalRService,
@@ -26,8 +23,7 @@ export class LobbyComponent implements OnInit {
 
   async ngOnInit() {
     try {
-      await this.signalRService.on<string[]>('ReceiveGameRooms', (gameRooms: string[]) => {
-        this.playerName = this.authService.currentUser$();
+      await this.signalRService.on<RoomDetails[]>('ReceiveGameRoomList', (gameRooms: RoomDetails[]) => {
         this.gameRooms = gameRooms;
         console.log('Available game rooms (listener): ' + JSON.stringify(this.gameRooms));
       });
@@ -40,19 +36,18 @@ export class LobbyComponent implements OnInit {
   }
 
   async ngOnDestroy() {
-    await this.signalRService.off('ReceiveGameRooms');
+    await this.signalRService.off('ReceiveGameRoomList');
   }
 
   initLobby(): void {
-    this.playerName = this.authService.currentUser$();
-    this.signalRService.getGameRooms();
+    this.signalRService.getGameRoomList();
   }
 
   createGameRoom(): void {
     this.router.navigate(['/room', 'new']);
   }
 
-  joinGameRoom(): void {
-    this.router.navigate(['/room', this.roomIdInput]);
+  joinGameRoom(roomId: string): void {
+    this.router.navigate(['/room', roomId]);
   }
 }

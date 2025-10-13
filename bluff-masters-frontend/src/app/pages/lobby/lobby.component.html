@@ -1,26 +1,49 @@
-<h3>You are logged in as:</h3>
-<p>{{playerName}}</p>
+<div class="general-container">
 
-<h3>Game lobbies:</h3>
-<div>
-  <ul>
-    @for (room of gameRooms; track room) {
-      <li>
-        {{room}}
-      </li>
-    }
-  </ul>
-</div>
+  <video autoplay muted loop playsinline id="bg-video">
+    <source src="/lobby-back-animated.mp4" type="video/mp4" />
+    Valami nem jó
+  </video>
+  
+  <div class="dashboard">
 
-<div class="mb-4">
-  <button class="btn btn-primary" (click)="createGameRoom()">
-    Create game lobby
-  </button>
-</div>
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>Game rooms</h1>
+      <button (click)=createGameRoom() class="custom-btn primary-btn">
+        Create room
+      </button>
+    </div>
 
-<div class="mb-4">
-  <input type="text" class="form-control" placeholder="Enter Game Room ID" [(ngModel)]="roomIdInput">
-  <button class="btn btn-primary" (click)="joinGameRoom()">
-    Join to game lobby
-  </button>
+    <!-- Table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Room ID</th>
+            <th>Host</th>
+            <th>Running</th>
+            <th>Players</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (room of gameRooms; track room) {
+          <tr (click)=joinGameRoom(room.roomId)>
+            <td>{{room.roomId}}</td>
+            <td>{{room.hostUsername}}</td>
+            <td>{{room.isRunning}}</td>
+            <td>{{room.playerCount}}/7</td>
+            <td>
+              @if (room.playerCount < 7)
+              {<span class="status-badge open">Open</span>}
+              @else
+              {<span class="status-badge close">Closed</span>}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>

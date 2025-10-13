@@ -1,0 +1,114 @@
+.dashboard {
+  max-width: 800px;
+  margin: auto;
+  padding: 120px;
+}
+
+ /* Header */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  margin-top: 20px;
+}
+
+.dashboard-header h1 {
+  font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-size: 1.6rem;
+  color: #e9e9e9;
+  margin: 10px;
+}
+
+/* Custom buttons */
+.custom-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  border: none;
+  transition: 0.2s;
+}
+
+.primary-btn {
+  background-color: #010035;
+  font-size: 16px;
+  font-weight: 500;
+  color: #e9e9e9;
+}
+
+.primary-btn:hover {
+  background-color: #3c3ab5;
+}
+
+.secondary-btn {
+  background-color: #374151;
+  color: white;
+}
+
+.secondary-btn:hover {
+  background-color: #252453;
+}
+
+/* Table */
+.table-container {
+  overflow-x: auto;
+  border-radius: 8px;
+  box-shadow: 0 0 15px #00000033;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #151e2c;
+}
+
+th {
+  padding: 12px;
+  text-align: left;
+  font-size: 1.05rem;
+  font-weight: 1000;
+  color: #e9e9e9;
+}
+
+tbody tr {
+  transition: background 0.2s;
+  background: white;
+}
+
+tbody tr:nth-child(even) {
+  background: #e5e5e5;
+}
+
+tbody tr:hover {
+  background: #cad3e0;
+}
+
+td {
+  padding: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #1f2937;
+}
+
+/* Status */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-badge.open {
+  background: #bbf7d0;
+  color: #166534;
+}
+
+.status-badge.closed {
+  background: #fecaca;
+  color: #991b1b;
+}
