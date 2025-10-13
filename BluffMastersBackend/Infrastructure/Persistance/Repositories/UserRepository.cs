@@ -28,5 +28,25 @@ namespace BluffMasters.Infrastructure.Persistance.Repositories
                 .FirstOrDefaultAsync(u => u.Username == credentials.Username && u.Password == passwordHash);
             return user != null;
         }
+
+        public async Task<bool> CreateUserAsync(User user)
+        {
+            try
+            {
+                _dbContext.Users.Add(user);
+                await _dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> UserExistsAsync(RegistrationData registrationData)
+        {
+            return await _dbContext.Users
+                .AnyAsync(u => u.Username == registrationData.Username || u.Email == registrationData.Email);
+        }
     }
 }

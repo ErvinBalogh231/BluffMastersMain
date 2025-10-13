@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using BluffMasters.API.DTOs;
 using BluffMasters.Application.Services;
-using BluffMasters.Domain.Entities;
 using BluffMasters.Domain;
+using BluffMasters.Domain.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 
 namespace BluffMasters.Infrastructure.SignalR
 {
@@ -30,14 +31,7 @@ namespace BluffMasters.Infrastructure.SignalR
                 // Map current connection ID with username
                 var username = Context.User?.Identity?.Name;
                 _userConnectionService.AddConnection(username, Context.ConnectionId);
-                _log.LogInformation($"Username [{username}] mapped with connection ID [{Context.ConnectionId}]");
-
-                await Clients.Caller.SendAsync("ConnectionEstablished");
-                if (_gameService.GetGameLobbies().Any())
-                {
-                    List<string> lobbies = _gameService.GetGameLobbies();
-                    await Clients.Caller.SendAsync("ReceiveGameLobbies", _gameService.GetGameLobbies());
-                }
+                _log.LogInformation($"Username [{username}] mapped with connection ID [{Context.ConnectionId}]");             
             }
 
             await base.OnConnectedAsync();
@@ -50,11 +44,8 @@ namespace BluffMasters.Infrastructure.SignalR
             // First search the player based on connection Id
             string username = _userConnectionService.GetUsername(Context.ConnectionId);
 
-            // Than find in wich lobby the player is
-            string gameLobbyId = _gameService.LocatePlayersLobby(username);
-
             // First try removing him from the lobby
-            await LeaveGameLobby(gameLobbyId, username);
+            await LeaveGameRoom();
 
             // Then unmap him from connections
             if (!string.IsNullOrEmpty(username))
@@ -66,65 +57,102 @@ namespace BluffMasters.Infrastructure.SignalR
             await base.OnDisconnectedAsync(exception);
         }
 
-        public async Task JoinGameLobby(string gameLobbyId, string username)
+        public async Task GetGameRoomList()
         {
-            if (_gameService.JoinGameLobby(gameLobbyId, username))
-            {
-                _log.LogInformation($"Player [{username}] with connection ID [{Context.ConnectionId}] has joined to lobby [{gameLobbyId}]");
-                
-                await Groups.AddToGroupAsync(Context.ConnectionId, gameLobbyId);
-                await Clients.Caller.SendAsync("JoinGameLobby", gameLobbyId, _gameService.GetCurrentGameState(gameLobbyId));
-                await Clients.OthersInGroup(gameLobbyId).SendAsync("ReceiveGameState", _gameService.GetCurrentGameState(gameLobbyId));
-            }
+            if (_gameService.GetGameRoomList().Any())
+                await Clients.Caller.SendAsync("ReceiveGameRoomList", _gameService.GetGameRoomList());
         }
 
-        public async Task LeaveGameLobby(string gameLobbyId, string username)
+        public async Task JoinGameRoom(string gameRoomId)
         {
-            if (_gameService.LeaveGameLobby(gameLobbyId, username))
+            string username = _userConnectionService.GetUsername(Context.ConnectionId);
+            // JoinGameRoom trigger game start if there are enough players and game is not already running
+            if (await _gameService.JoinGameRoom(gameRoomId, username))
+            {
+                _log.LogInformation($"Player [{username}] with connection ID [{Context.ConnectionId}] has joined to room [{gameRoomId}]");
+
+                await Groups.AddToGroupAsync(Context.ConnectionId, gameRoomId);
+
+                RoomState roomState = _gameService.GetCurrentRoomState(gameRoomId);
+                await Clients.Group(gameRoomId).SendAsync("ReceiveRoomState", roomState);
+
+                // If game is in pre flop stage send player hands
+                if (roomState.CurrentGameStage == GameStage.PreFlop && roomState.IsGameRunning)
+                    await SendPlayerHands(gameRoomId);
+            }
+            else
+                await Clients.Caller.SendAsync("InvalidRoomId");
+        }
+
+        public async Task LeaveGameRoom()
+        {
+            string username = _userConnectionService.GetUsername(Context.ConnectionId);
+            string gameLobbyId = _gameService.LocatePlayersLobby(username);
+            if (_gameService.LeaveGameRoom(gameLobbyId, username))
             {
                 _log.LogInformation($"Player [{username}] with connection ID [{Context.ConnectionId}] was removed from lobby [{gameLobbyId}]");
 
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, gameLobbyId);
-                await Clients.Caller.SendAsync("LeaveGameLobby", _gameService.GetGameLobbies());
-                await Clients.OthersInGroup(gameLobbyId).SendAsync("ReceiveGameState", _gameService.GetCurrentGameState(gameLobbyId));
+                await Clients.OthersInGroup(gameLobbyId).SendAsync("ReceiveRoomState", _gameService.GetCurrentRoomState(gameLobbyId));
             }
         }
 
-        public async Task CreateGameLobby(string username)
+        public async Task CreateGameRoom()
         {
-            string gameLobbyId = _gameService.CreateGameLobby(username);
-            if (string.IsNullOrEmpty(gameLobbyId)) return;
+            string username = _userConnectionService.GetUsername(Context.ConnectionId);
+            string gameRoomId = await _gameService.CreateGameRoom(username);
+            if (string.IsNullOrEmpty(gameRoomId)) return;
             
-            _log.LogInformation($"Game lobby [{gameLobbyId}] created");
+            _log.LogInformation($"Game room [{gameRoomId}] created by [{username}]");
 
-            await Groups.AddToGroupAsync(Context.ConnectionId, gameLobbyId);
-            await Clients.Caller.SendAsync("JoinGameLobby", gameLobbyId, _gameService.GetCurrentGameState(gameLobbyId));
-            await Clients.Others.SendAsync("ReceiveGameLobbies", _gameService.GetGameLobbies());
+            await Groups.AddToGroupAsync(Context.ConnectionId, gameRoomId);
+            // If player entered to room , send him the room Id and then the current game state
+            await Clients.Caller.SendAsync("ReceiveRoomId", gameRoomId);
+            await Clients.Caller.SendAsync("ReceiveRoomState", _gameService.GetCurrentRoomState(gameRoomId));
+            // Notify all other users about the new game lobby
+            await Clients.Others.SendAsync("ReceiveGameRoomList", _gameService.GetGameRoomList());
         }
         #endregion
 
-        #region game management
+        #region room management
         public async Task PlayerAction(PlayerAction playerAction)
         {
-            _log.LogInformation
-                    ($"The following player action is received:\n" +
-                    playerAction.ToString());
+            string username = _userConnectionService.GetUsername(Context.ConnectionId);
+            string roomId = _gameService.LocatePlayersLobby(username);
+            _log.LogInformation($"The following player [{username}] action is received is room [{roomId}]:\n" + playerAction.ToString());
 
-            _gameService.OnPlayerAction(playerAction);
-            GameState gameState = _gameService.GetCurrentGameState(playerAction.GameLobbyId);
+            _gameService.OnPlayerAction(roomId, playerAction);
+            RoomState gameState = _gameService.GetCurrentRoomState(roomId);
 
             // Game state is sent to all players in the game lobby
-            await Clients.Group(playerAction.GameLobbyId).SendAsync("ReceiveGameState", gameState);
-
-            // But players receive only their own hand (security reasons) when the game is initialized (when game is in pre flop stage, it was initialized)
-            if (gameState.CurrentGameStage == GameStage.PreFlop)
-            {
-                await Task.WhenAll(gameState.PlayersInLobby.Select(player =>
-                    Clients.Client(_userConnectionService.GetConnections(player).First())
-                    .SendAsync("ReceivePlayerHand", _gameService.GetPlayerHand(playerAction.GameLobbyId, player))
-                    ));
-            }
+            await Clients.Group(roomId).SendAsync("ReceiveRoomState", gameState);
         }
-        #endregion
+
+        private async Task SendPlayerHands(string gameRoomId)
+        {
+            RoomState gameState = _gameService.GetCurrentRoomState(gameRoomId);
+
+            //Players receive only their own hand(security reasons) when the game is initialized(when game is in pre flop stage, it was initialized)
+            var tasks = gameState.PlayersInRoom.Select(async player =>
+            {
+                var connections = _userConnectionService.GetConnections(player.Username);
+                if (connections.Any())
+                {
+                    var playerHand = _gameService.GetPlayerHand(gameRoomId, player.Username);
+                    _log.LogInformation($"Sending hand to player [{player.Username}]: {string.Join(", ", playerHand)}");
+
+                    await Clients.Client(connections.First())
+                        .SendAsync("ReceivePlayerHand", playerHand);
+                }
+            });
+
+            await Task.WhenAll(tasks);
+
+            //await Task.WhenAll(gameState.PlayersInLobby.Select(player =>
+            //       Clients.Client(_userConnectionService.GetConnections(player.Username).First())
+            //       .SendAsync("ReceivePlayerHand", _gameService.GetPlayerHand(gameRoomId, player.Username))
+            //       ));
+        }
+        #endregion room management
     }
 }

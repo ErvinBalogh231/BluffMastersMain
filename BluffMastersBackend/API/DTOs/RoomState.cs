@@ -1,9 +1,12 @@
-﻿namespace BluffMasters.Domain.Entities
+﻿using BluffMasters.Domain;
+using BluffMasters.Domain.Entities;
+
+namespace BluffMasters.API.DTOs
 {
-    public class GameState
+    public class RoomState
     {
-        public List<string> PlayersInLobby { get; set; } = [];
-        public List<string> PlayersPlaying { get; set; } = [];
+        public List<Player> PlayersInRoom { get; set; } = [];
+        public List<Player> PlayersPlaying { get; set; } = [];
         public string CurrentPlayer { get; set; } = "";
         public string SmallBlind { get; set; } = "";
         public string BigBlind { get; set; } = "";
@@ -17,8 +20,8 @@
 
         public override string ToString()
         {
-            return $"Lobby players: {string.Join(", ", PlayersInLobby)}\n" +
-                   $"In game players: {string.Join(", ", PlayersPlaying)}\n" +
+            return $"Lobby players: {string.Join(", ", PlayersInRoom.Select(player => player))}\n" +
+                   $"In game players: {string.Join(", ", PlayersPlaying.Select(player => player))}\n" +
                    $"Current Player: {CurrentPlayer}\n" +
                    $"Small Blind: {SmallBlind}\n" +
                    $"Big Blind: {BigBlind}\n" +
@@ -26,7 +29,7 @@
                    $"Pot: {Pot}\n" +
                    $"Current Bet: {CurrentBet}\n" +
                    $"Last Action: {LastAction}\n" +
-                   $"Current Game State: {CurrentGameStage}" +
+                   $"Current Game State: {CurrentGameStage}\n" +
                    $"Is game running: {IsGameRunning}";
         }
     }

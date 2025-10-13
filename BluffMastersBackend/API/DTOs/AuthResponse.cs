@@ -1,4 +1,4 @@
-﻿namespace BluffMasters.Application.Models
+﻿namespace BluffMasters.API.DTOs
 {
     public class AuthResponse
     {

@@ -1,48 +1,78 @@
 ﻿using System.Collections.Concurrent;
+using BluffMasters.API.DTOs;
+using BluffMasters.Application.Models;
+using BluffMasters.Domain;
 using BluffMasters.Domain.Entities;
 using BluffMasters.Domain.Services;
+using BluffMasters.Infrastructure.Persistance.Repositories;
 
 namespace BluffMasters.Application.Services
 {
     public class GameService
     {
-        private static readonly ConcurrentDictionary<string, RoomService> _gameLobbies = new();
+        private static readonly ConcurrentDictionary<string, RoomService> _gameRooms = new();
         private readonly ILogger<GameService> _log;
+        private readonly IServiceProvider _serviceProvider;
 
-        public GameService(ILogger<GameService> log)
+        public GameService(ILogger<GameService> log, IServiceProvider serviceProvider)
         {
             _log = log;
+            _serviceProvider = serviceProvider;
         }
 
         #region game lobby management
-        public string CreateGameLobby(string playerName)
+        public async Task<string> CreateGameRoom(string playerName)
         {
             if (string.IsNullOrEmpty(playerName)) return string.Empty;
 
-            string gameLobbyId = Guid.NewGuid().ToString();
+            string roomId = Guid.NewGuid().ToString();
 
-            if (!_gameLobbies.TryAdd(gameLobbyId, new RoomService())) return string.Empty;
+            if (!_gameRooms.TryAdd(roomId, new RoomService() { RoomHost = playerName, RoomId = roomId } )) 
+                return string.Empty;
 
-            if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
+            if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
-                gameLobbyManager.PlayersAtTable.Add(new Player { Username = playerName });
+                using var scope = _serviceProvider.CreateScope();
+                var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+                User? user = await userRepository.GetByUsernameAsync(playerName);
 
-                return gameLobbyId;
+                if (user != null)
+                {
+                    roomService.PlayersInRoom.Add(new Player 
+                    { 
+                        Username = playerName,
+                        Chips = user.AccountBalance,
+                        AvatarUrl = user.AvatarUrl ?? "/avatars/unknown.png"
+                    });
+                }
+
+                return roomId;
             }
 
             return string.Empty;
         }
 
-        public bool JoinGameLobby(string gameLobbyId, string playerName)
+        public async Task<bool> JoinGameRoom(string roomId, string playerName)
         {
-            if (string.IsNullOrEmpty(gameLobbyId) || string.IsNullOrEmpty(playerName)) return false;
+            if (string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(playerName)) return false;
 
-            if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
+            if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
-                gameLobbyManager.PlayersAtTable.Add(new Player { Username = playerName });
-                // Satrt game if there are at least 2 players at the table
-                if (gameLobbyManager.PlayersAtTable.Count > 1 && !gameLobbyManager.IsGameRunning)
-                    gameLobbyManager.StartGame();
+                using var scope = _serviceProvider.CreateScope();
+                var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+                User? user = await userRepository.GetByUsernameAsync(playerName);
+                if (user == null) return false;
+
+                roomService.PlayersInRoom.Add(new Player 
+                {
+                    Username = playerName,
+                    Chips = user.AccountBalance,
+                    AvatarUrl = user.AvatarUrl ?? "/avatars/unknown.png"
+                });
+
+                // Start game if there are at least 2 players at the table and the game is not already running
+                if (roomService.PlayersInRoom.Count > 1 && !roomService.IsGameRunning)
+                    roomService.StartGame();
 
                 return true;
             }
@@ -50,26 +80,26 @@ namespace BluffMasters.Application.Services
             return false;
         }
 
-        public bool LeaveGameLobby(string gameLobbyId, string playerName)
+        public bool LeaveGameRoom(string roomId, string playerName)
         {
-            if (string.IsNullOrEmpty(gameLobbyId) || string.IsNullOrEmpty(playerName)) return false;
+            if (string.IsNullOrEmpty(roomId) || string.IsNullOrEmpty(playerName)) return false;
 
-            if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
+            if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
                 // First autofolds, if he was the current player move to next player
-                if (playerName == gameLobbyManager.CurrentPlayer.Username)
+                if (playerName == roomService.CurrentPlayer.Username)
                 {
-                    gameLobbyManager.CurrentPlayer = gameLobbyManager.GetNextPlayer(gameLobbyManager.CurrentPlayer);
+                    roomService.CurrentPlayer = roomService.GetNextPlayer(roomService.CurrentPlayer);
                 }
                 
-                gameLobbyManager.PlayersPlaying.RemoveAll(player => player.Username == playerName);
+                roomService.PlayersPlaying.RemoveAll(player => player.Username == playerName);
                 // Than leave table
-                gameLobbyManager.PlayersAtTable.RemoveAll(player => player.Username == playerName);
+                roomService.PlayersInRoom.RemoveAll(player => player.Username == playerName);
 
-                if (gameLobbyManager.PlayersAtTable.Count < 2)
+                if (roomService.PlayersInRoom.Count < 2)
                 {
                     // If not enough players stop the lobby
-                    gameLobbyManager.StopGame();
+                    roomService.StopGame();
                 }
                 
                 return true;
@@ -80,68 +110,122 @@ namespace BluffMasters.Application.Services
         #endregion
 
         #region game management
-        public List<Card> GetPlayerHand(string gameLobbyId, string playerName)
+        public List<Card> GetPlayerHand(string gameRoomId, string playerName)
         {
-            if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
+            if (_gameRooms.TryGetValue(gameRoomId, out var roomService))
             {
-                return gameLobbyManager.PlayersAtTable
+                return roomService.PlayersInRoom
                     .FirstOrDefault(player => player.Username == playerName, new Player()).Cards;
             }
             return new List<Card>();
         }
 
-        public void OnPlayerAction(PlayerAction PlayerAction)
+        public void OnPlayerAction(string roomId, PlayerAction PlayerAction)
         {
-            if (_gameLobbies.TryGetValue(PlayerAction.GameLobbyId, out var gameLobbyManager))
+            if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
-                gameLobbyManager.PlayerAction(PlayerAction);
+                roomService.PlayerAction(PlayerAction);
             }
         }
         #endregion
 
         #region utility methods
-        public List<string> GetGameLobbies()
+        public List<RoomDetails> GetGameRoomList()
         {
-            List<string> gameLobbies = _gameLobbies.Keys.ToList();
+            List<RoomDetails> gameLobbies = _gameRooms.Select(room =>
+            {
+                if (_gameRooms.TryGetValue(room.Key, out var roomService))
+                {
+                    // TODO: Using DTO instead of the model
+                    RoomDetails roomDetail = new()
+                    {
+                        RoomId = room.Key,
+                        PlayerCount = roomService.PlayersInRoom.Count,
+                        IsRunning = roomService.IsGameRunning,
+                        HostUsername = roomService.RoomHost
+                    };
+
+                    return roomDetail;
+                }
+                return new RoomDetails() { RoomId = room.Key};
+            }).ToList();
 
             return gameLobbies;
         }
 
-        public GameState GetCurrentGameState(string gameLobbyId)
+        public RoomState GetCurrentRoomState(string roomId)
         {
-            if (_gameLobbies.TryGetValue(gameLobbyId, out var gameLobbyManager))
+            if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
-                // TODO: Using DTO instead of the model
-                GameState gameState = new()
+                var playersPlayingCopy = roomService.PlayersPlaying.Select(p => new Player
                 {
-                    PlayersInLobby = gameLobbyManager.PlayersAtTable.Select(x => x.Username).ToList(),
-                    PlayersPlaying = gameLobbyManager.PlayersPlaying.Select(x => x.Username).ToList(),
-                    CurrentPlayer = gameLobbyManager.CurrentPlayer.Username,
-                    SmallBlind = gameLobbyManager.SmallBlind.Username,
-                    BigBlind = gameLobbyManager.BigBlind.Username,
-                    Winner = gameLobbyManager.Winner.Username,
-                    CardsOnDeck = gameLobbyManager.CardsOnDeck,
-                    Pot = gameLobbyManager.Pot,
-                    CurrentBet = gameLobbyManager.CurrentBet,
-                    LastAction = gameLobbyManager.LastAction,
-                    CurrentGameStage = gameLobbyManager.GameState,
-                    IsGameRunning = gameLobbyManager.IsGameRunning
+                    Username = p.Username,
+                    AvatarUrl = p.AvatarUrl,
+                    Chips = p.Chips,
+                    CurrentBet = p.CurrentBet,
+                    TotalBet = p.TotalBet,
+                    LastAction = p.LastAction,
+                    IsActionCompleted = p.IsActionCompleted,
+                    Cards = new List<Card>(p.Cards) // Deep copy of cards
+                }).ToList();
+
+                var playersInRoomCopy = roomService.PlayersInRoom.Select(p => new Player
+                {
+                    Username = p.Username,
+                    AvatarUrl = p.AvatarUrl,
+                    Chips = p.Chips,
+                    CurrentBet = p.CurrentBet,
+                    TotalBet = p.TotalBet,
+                    LastAction = p.LastAction,
+                    IsActionCompleted = p.IsActionCompleted,
+                    Cards = new List<Card>(p.Cards) // Deep copy of cards
+                }).ToList();
+
+                // TODO: Using DTO instead of the model
+                RoomState gameState = new()
+                {
+                    PlayersInRoom = playersInRoomCopy,
+                    PlayersPlaying = playersPlayingCopy,
+                    CurrentPlayer = roomService.CurrentPlayer.Username,
+                    SmallBlind = roomService.SmallBlind.Username,
+                    BigBlind = roomService.BigBlind.Username,
+                    Winner = roomService.Winner.Username,
+                    CardsOnDeck = roomService.CardsOnDeck,
+                    Pot = roomService.Pot,
+                    CurrentBet = roomService.CurrentBet,
+                    LastAction = roomService.LastAction,
+                    CurrentGameStage = roomService.GameStage,
+                    IsGameRunning = roomService.IsGameRunning
                 };
 
+                // Player cards are only revealed at the showdown (security reasons)
+                if (gameState.CurrentGameStage != GameStage.Showdown)
+                {
+                    foreach (var player in gameState.PlayersPlaying)
+                    {
+                        player.Cards = new List<Card>();
+                    }
+
+                    foreach (var player in gameState.PlayersInRoom)
+                    {
+                        player.Cards = new List<Card>();
+                    }
+                }
+
                 _log.LogInformation
-                    ($"The following table state is transferred to lobby [{gameLobbyId}]:\n" + 
+                    ($"The following table state is transferred to lobby [{roomId}]:\n" + 
                     gameState.ToString());
 
                 return gameState;
             }
-            return new GameState();
+            return new RoomState();
         }
 
         public string LocatePlayersLobby(string playerName)
         {
-            foreach (var lobby in _gameLobbies)
+            foreach (var lobby in _gameRooms)
             {
-                if (lobby.Value.PlayersAtTable.Any(player => player.Username == playerName))
+                if (lobby.Value.PlayersInRoom.Any(player => player.Username == playerName))
                 {
                     return lobby.Key;
                 }

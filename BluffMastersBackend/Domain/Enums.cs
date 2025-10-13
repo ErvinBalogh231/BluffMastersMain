@@ -26,6 +26,7 @@
 
     public enum ActionType
     {
+        None,
         Fold,
         Check,
         Call,

@@ -6,5 +6,7 @@ namespace BluffMasters.Infrastructure.Persistance.Repositories
     {
         Task<User?> GetByUsernameAsync(string username);
         Task<bool> ValidateUser(Credentials credentials);
+        Task<bool> CreateUserAsync(User user);
+        Task<bool> UserExistsAsync(RegistrationData registrationData);
     }
 }

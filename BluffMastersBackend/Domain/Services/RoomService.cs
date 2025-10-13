@@ -1,22 +1,25 @@
-﻿using BluffMasters.Domain.Entities;
+﻿using BluffMasters.API.DTOs;
+using BluffMasters.Domain.Entities;
 
 namespace BluffMasters.Domain.Services
 {
     public class RoomService
     {
         //TODO: change List to some thread safe data structure
-        public List<Player> PlayersAtTable { get; set; } = [];
+        public string RoomId { get; set; } = "";
+        public bool IsGameRunning { get; set; } = false;
+        public List<Player> PlayersInRoom { get; set; } = [];
         public List<Player> PlayersPlaying { get; set; } = [];
         public Player CurrentPlayer { get; set; } = new();
         public Player SmallBlind { get; set; } = new();
         public Player BigBlind { get; set; } = new();
         public Player Winner { get; set; } = new();
+        public string RoomHost { get; set; } = "";
         public List<Card> CardsOnDeck { get; set; } = [];
         public int Pot { get; set; }
         public int CurrentBet { get; set; }
         public ActionType LastAction { get; set; }
-        public GameStage GameState { get; set; } = GameStage.PreFlop;
-        public bool IsGameRunning { get; set; } = false;
+        public GameStage GameStage { get; set; } = GameStage.PreFlop;
 
         private DeckManager _deckManager;
 
@@ -29,26 +32,30 @@ namespace BluffMasters.Domain.Services
         {
             _deckManager.ResetDeck();
 
-            PlayersPlaying = PlayersAtTable;
+            PlayersPlaying = PlayersInRoom;
 
             PlayersPlaying.ForEach(player =>
             {
                 player.Cards = _deckManager.DealCards(2);
                 player.CurrentBet = 0;
                 player.TotalBet = 0;
+                player.IsActionCompleted = false;
+                player.LastAction = ActionType.None;
             });
 
+            Random rng = new Random();
+            SmallBlind = PlayersInRoom[rng.Next(PlayersInRoom.Count - 1)];
+            BigBlind = GetNextPlayer(SmallBlind);
+            CurrentPlayer = SmallBlind;
+
+            Winner = new();
             CardsOnDeck.Clear();
-            GameState = GameStage.PreFlop;
+            GameStage = GameStage.PreFlop;
             CurrentBet = 0;
             Pot = 0;
             //TODO: Use custom RNG service instead
-            Random rng = new Random();
-            SmallBlind = PlayersAtTable[rng.Next(PlayersAtTable.Count - 1)];
-
-            BigBlind = GetNextPlayer(SmallBlind);
-
-            CurrentPlayer = SmallBlind;
+            
+            LastAction = ActionType.None;
         }
 
         public void StartGame()
@@ -60,11 +67,25 @@ namespace BluffMasters.Domain.Services
         public void StopGame()
         {
             IsGameRunning = false;
-            PlayersPlaying.Clear();
+            PlayersPlaying = new();
+            PlayersInRoom.ForEach(player =>
+            {
+                player.Cards.Clear();
+                player.CurrentBet = 0;
+                player.TotalBet = 0;
+                player.IsActionCompleted = false;
+                player.LastAction = ActionType.None;
+            });
+
+            CurrentPlayer = new();
+            SmallBlind = new();
+            BigBlind = new();
+            Winner = new();
             CardsOnDeck.Clear();
             Pot = 0;
             CurrentBet = 0;
-            GameState = GameStage.PreFlop;
+            LastAction = ActionType.None;
+            GameStage = GameStage.PreFlop;
         }
 
         public void PlayerAction(PlayerAction playerAction)
@@ -103,28 +124,27 @@ namespace BluffMasters.Domain.Services
 
             LastAction = playerAction.Action;
             CurrentPlayer.IsActionCompleted = true;
+            CurrentPlayer.LastAction = playerAction.Action;
 
             // if all player finished at the stage, move to next stage
             if (PlayersPlaying.All(x => x.IsActionCompleted == true))
             {
                 // if all players folded or end of the round -> check winner and start a new round
-                if (GameState == GameStage.Showdown || PlayersPlaying.Count < 2)
+                if (GameStage == GameStage.Showdown || PlayersPlaying.Count < 2)
                 {
                     Winner = HandRankingService.GetWinner(PlayersPlaying);
                     InitializeRound();
                     return;
                 }
 
-                GameState = GetNextGameState();
+                GameStage = GetNextGameState();
                 PlayersPlaying.ForEach(player => player.IsActionCompleted = false);
-                CurrentPlayer = SmallBlind;
             }
             else
             {
                 CurrentPlayer = GetNextPlayer(CurrentPlayer);
             }
         }
-
         
         public Player GetNextPlayer(Player currentPlayer)
         {
@@ -135,7 +155,7 @@ namespace BluffMasters.Domain.Services
 
         private GameStage GetNextGameState()
         {
-            switch (GameState)
+            switch (GameStage)
             {
                 case GameStage.PreFlop:
                     CardsOnDeck.AddRange(_deckManager.DealCards(3));

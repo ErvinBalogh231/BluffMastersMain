@@ -40,8 +40,6 @@
         }
 
         public string GetUsername(string connectionId)
-        {
-            return _userConnections.FirstOrDefault(x => x.Value.Contains(connectionId)).Key;
-        }
+            => _userConnections.FirstOrDefault(x => x.Value.Contains(connectionId)).Key;
     }
 }

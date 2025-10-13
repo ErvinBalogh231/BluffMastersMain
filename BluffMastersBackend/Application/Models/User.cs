@@ -14,6 +14,8 @@ namespace BluffMasters.Application.Models
 
         [Required]
         public string? Email { get; set; }
+        public string? AvatarUrl { get; set; }
+        public int AccountBalance { get; set; }
         [Required]
         public string? Password { get; set; }
     }
