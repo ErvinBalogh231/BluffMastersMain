@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { SignalRService } from '../../services/signalR.service';
-import { RoomState } from '../../models/game-state.dto';
+import { RoomState } from '../../models/dto/game-state.dto';
 import { ActionType } from '../../enums';
-import { PlayerAction } from '../../models/player-action.dto';
+import { PlayerAction } from '../../models/dto/player-action.dto';
 import { Card } from '../../models/card';
 import { AuthService } from '../../services/auth-service.service';
 import { Router } from '@angular/router';
@@ -12,10 +12,11 @@ import { FormsModule } from '@angular/forms';
 import { Player } from '../../models/player';
 import { TableComponent } from "./components/table/table.component";
 import { ActionPanelComponent } from "./components/action-panel/action-panel.component";
+import { LiveCoachComponent } from "./components/live-coach/live-coach.component";
 
 @Component({
   selector: 'app-room',
-  imports: [FormsModule, TableComponent, ActionPanelComponent],
+  imports: [FormsModule, TableComponent, ActionPanelComponent, LiveCoachComponent],
   templateUrl: './room.component.html',
   styleUrl: './room.component.scss'
 })
@@ -23,6 +24,7 @@ export class RoomComponent implements OnInit {
   mePlayer: Player = new Player();
   gameRoomId: string | null = null;
   roomState: RoomState | null = null;
+  showLiveCoach: boolean = false;
 
   constructor(
     private signalRService: SignalRService,
@@ -81,5 +83,13 @@ export class RoomComponent implements OnInit {
     } else {
       this.signalRService.joinGameRoom(this.gameRoomId);
     }
+  }
+
+  toggleLiveCoach(): void {
+    this.showLiveCoach = !this.showLiveCoach;
+  }
+
+  closeLiveCoach(): void {
+    this.showLiveCoach = false;
   }
 }

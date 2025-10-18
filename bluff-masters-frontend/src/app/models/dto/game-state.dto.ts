@@ -1,6 +1,6 @@
-import { ActionType, GameStage } from '../enums';
-import { Card } from './card';
-import { Player } from './player';
+import { ActionType, GameStage } from '../../enums';
+import { Card } from '../card';
+import { Player } from '../player';
 
 export interface RoomState {
     playersInRoom: Player[];

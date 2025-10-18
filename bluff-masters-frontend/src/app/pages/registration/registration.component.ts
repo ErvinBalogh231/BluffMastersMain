@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { RegistrationData } from '../../models/registration-data.dto';
+import { RegistrationData } from '../../models/dto/registration-data.dto';
 import { first } from 'rxjs';
 
 @Component({

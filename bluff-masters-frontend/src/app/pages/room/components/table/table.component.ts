@@ -13,7 +13,6 @@ import { AuthService } from '../../../../services/auth-service.service';
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss'
 })
-
 export class TableComponent {
   @Input() players: Player[] = [];
   @Input() mePlayerHand?: Card[] = [];

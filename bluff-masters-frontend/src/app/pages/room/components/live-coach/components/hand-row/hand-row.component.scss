@@ -1,0 +1,89 @@
+.hand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin: 4px 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.hand-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.hand-name-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 120px;
+}
+
+.hand-type {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.hand-cards {
+  display: flex;
+  gap: 3px;
+  
+  ::ng-deep .card-container {
+    width: 30px !important;
+    height: 42px !important;
+    margin: 0;
+    
+    .card-inner {
+      font-size: 0.6rem;
+    }
+    
+    .card-front, .card-back {
+      border-radius: 4px !important;
+    }
+    
+    .card-back-image {
+      border-radius: 4px !important;
+    }
+    
+    .card-value {
+      font-size: 0.7rem !important;
+    }
+    
+    .card-suit-small {
+      font-size: 0.5rem !important;
+    }
+    
+    .card-suit-large {
+      font-size: 1.8rem !important;
+    }
+    
+    .corner-info {
+      font-size: 0.6rem;
+    }
+    
+    .top-left {
+      top: 4px;
+      left: 4px;
+    }
+    
+    .center-suit {
+      bottom: 0;
+      right: 5px;
+    }
+  }
+}
+
+.hand-percentage {
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: color 0.3s ease-out;
+}

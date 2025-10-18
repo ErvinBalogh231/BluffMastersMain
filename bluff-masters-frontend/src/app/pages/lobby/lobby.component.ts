@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SignalRService } from '../../services/signalR.service';
 import { AuthService } from '../../services/auth-service.service';
 import { FormsModule } from '@angular/forms';
-import { RoomDetails } from '../../models/room-details.dto';
+import { RoomDetails } from '../../models/dto/room-details.dto';
 import { Router } from '@angular/router';
 
 @Component({
@@ -11,7 +11,6 @@ import { Router } from '@angular/router';
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.scss'
 })
-
 export class LobbyComponent implements OnInit {
   gameRooms: RoomDetails[] = [];
 

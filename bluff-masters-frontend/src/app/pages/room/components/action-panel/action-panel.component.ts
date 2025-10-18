@@ -1,8 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { SignalRService } from '../../../../services/signalR.service';
 import { ActionType } from '../../../../enums';
-import { PlayerAction } from '../../../../models/player-action.dto';
-import { RoomState } from '../../../../models/game-state.dto';
+import { PlayerAction } from '../../../../models/dto/player-action.dto';
+import { RoomState } from '../../../../models/dto/game-state.dto';
 
 @Component({
   selector: 'app-action-panel',
@@ -10,7 +10,6 @@ import { RoomState } from '../../../../models/game-state.dto';
   templateUrl: './action-panel.component.html',
   styleUrl: './action-panel.component.scss'
 })
-
 export class ActionPanelComponent {
   @Input() currentBet: number = 0
   @Input() maxRaise: number = 0; // maximum value for the raise slider (usersPlayer.chips)

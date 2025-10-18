@@ -3,15 +3,16 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { AuthResponse } from '../models/auth-response.dto';
-import { UserInfoResponse } from '../models/user-info-response.dto';
+import { AuthResponse } from '../models/dto/auth-response.dto';
+import { UserInfoResponse } from '../models/dto/user-info-response.dto';
 import { User } from '../models/user';
-import { RegistrationData } from '../models/registration-data.dto';
+import { RegistrationData } from '../models/dto/registration-data.dto';
 
 const API_BASE_URL = 'https://localhost:7153/';
 
-@Injectable({ providedIn: 'root' })
-
+@Injectable({ 
+  providedIn: 'root' 
+})
 export class AuthService {
   private _isAuthenticated = signal<boolean>(false);
   private _currentUser = signal<User>(new User());

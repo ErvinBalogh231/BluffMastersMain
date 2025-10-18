@@ -3,16 +3,15 @@
     "",
     "\\src",
     "\\src\\app",
-    "\\src\\app\\core",
-    "\\src\\app\\core\\components",
-    "\\src\\app\\core\\components\\navbar",
+    "\\src\\app\\models",
+    "\\src\\app\\models\\live-coach",
     "\\src\\app\\pages",
     "\\src\\app\\pages\\room",
     "\\src\\app\\pages\\room\\components",
-    "\\src\\app\\pages\\room\\components\\card",
-    "\\src\\app\\pages\\room\\components\\player-card",
-    "\\src\\app\\pages\\room\\components\\table"
+    "\\src\\app\\pages\\room\\components\\live-coach",
+    "\\src\\app\\pages\\room\\components\\live-coach\\components",
+    "\\src\\app\\pages\\room\\components\\live-coach\\components\\hand-row"
   ],
-  "SelectedNode": "\\src\\app\\core\\components\\navbar",
+  "SelectedNode": "\\src\\app\\pages\\room\\room.component.html",
   "PreviewInSolutionExplorer": false
 }

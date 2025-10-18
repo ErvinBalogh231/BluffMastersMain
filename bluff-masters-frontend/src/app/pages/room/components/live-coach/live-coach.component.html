@@ -1,0 +1,48 @@
+<div class="live-coach-panel">
+  <div class="coach-header">
+    <h3>Live Coach</h3>
+  </div>
+  
+  <div class="coach-content">
+    
+    <div class="hand-analysis-section">
+      <h4>Possible Hands</h4>
+      <div class="hand-analysis">
+        @for (handAnalysis of possibleHands; track handAnalysis.handType) {
+          <app-hand-row 
+            [outs]="handAnalysis.outs"
+            [handType]="handAnalysis.handType"
+            [chancePercentage]="handAnalysis.chancePercentage">
+          </app-hand-row>
+        }
+      </div>
+    </div>
+    
+    <div class="win-chance-section">
+      <h4>Winning Chance</h4>
+      <div class="win-chance-display">
+        <div class="percentage-row">
+          <div class="win-percentage" [style.color]="getWinChanceColor()">Win: {{ winningChance.toFixed(1) }}%</div>
+          @if (tieChance > 0) {
+            <div class="tie-percentage">Tie: {{ tieChance.toFixed(1) }}%</div>
+          }
+        </div>
+        <div class="win-chance-bar">
+          <div class="win-chance-fill" 
+               [style.width.%]="winningChance + 0.5 * tieChance"
+               [style.background]="getWinChanceGradient()"></div>
+        </div>
+      </div>
+    </div>
+    
+    @if (recommendation) {
+      <div class="recommendation-section">
+        <h4>Recommendation</h4>
+        <div class="recommendation" [class]="'recommendation-' + recommendation.action.toLowerCase()">
+          <div class="action">{{ recommendation.action }}</div>
+          <div class="reason">{{ recommendation.reason }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -10,7 +10,6 @@ import { ReactiveFormsModule } from '@angular/forms';
   styleUrls: ['./login.component.scss'],
   imports: [ReactiveFormsModule]
 })
-
 export class LoginComponent {
   loginForm: FormGroup;
   loading = false;

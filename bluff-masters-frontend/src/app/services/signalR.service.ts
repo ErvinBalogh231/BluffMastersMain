@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, IHttpConnectionOptions } from '@microsoft/signalr';
-import { PlayerAction } from '../models/player-action.dto';
+import { PlayerAction } from '../models/dto/player-action.dto';
 
 @Injectable({
   providedIn: 'root'
 })
-
 export class SignalRService {
 
   private hubConnection!: signalR.HubConnection;

@@ -7,6 +7,7 @@ export type ActionType =
 
 export type Hand =
 'Nothing' 
+| 'HighCard' 
 | 'OnePair' 
 | 'TwoPair' 
 | 'ThreeOfAKind' 
