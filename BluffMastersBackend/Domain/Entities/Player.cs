@@ -9,6 +9,7 @@
         public int TotalBet { get; set; } = 0;
         public ActionType LastAction { get; set; } = ActionType.None;
         public bool IsActionCompleted { get; set; } = false;
+        public bool IsPlaying { get; set; } = false;
 
         private List<Card> _cards = [];
         public List<Card> Cards
@@ -22,15 +23,22 @@
 
         public override string ToString()
         {
-            return 
-                $"Username: {Username}\n" +
-                $"Avatar URL: {AvatarUrl}\n" +
-                $"Chips: {Chips}\n" +
-                $"Current Bet: {CurrentBet}\n" +
-                $"Total Bet: {TotalBet}\n" +
-                $"Last Action: {LastAction}\n" +
-                $"Action Completed: {IsActionCompleted}\n" +
-                $"Cards: {string.Join(", ", Cards)}";
+            var cardsList = Cards.Count > 0
+                ? $"\n\t\t{string.Join(",\n\t\t", Cards.Select(c => $@"""{c.Value} of {c.Suit}"""))}\n\t"
+                : "";
+
+            return
+                $@"{{
+	                ""Username"": ""{Username}"",
+	                ""AvatarUrl"": ""{AvatarUrl}"",
+	                ""Chips"": {Chips},
+	                ""CurrentBet"": {CurrentBet},
+	                ""TotalBet"": {TotalBet},
+	                ""LastAction"": ""{LastAction}"",
+	                ""IsActionCompleted"": {IsActionCompleted.ToString().ToLower()},
+	                ""IsPlaying"": {IsPlaying.ToString().ToLower()},
+	                ""Cards"": [{cardsList}]
+                }}";
         }
     }
 }

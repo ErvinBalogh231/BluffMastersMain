@@ -30,7 +30,8 @@
         Fold,
         Check,
         Call,
-        Raise
+        Raise,
+        Bet
     }
 
     public enum Suit

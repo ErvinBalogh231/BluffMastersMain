@@ -20,7 +20,7 @@ namespace BluffMasters.Application.Services
             _serviceProvider = serviceProvider;
         }
 
-        #region game lobby management
+        #region Game Lobby Management
         public async Task<string> CreateGameRoom(string playerName)
         {
             if (string.IsNullOrEmpty(playerName)) return string.Empty;
@@ -107,9 +107,9 @@ namespace BluffMasters.Application.Services
 
             return false;
         }
-        #endregion
+        #endregion Game Lobby Management
 
-        #region game management
+        #region Game Management
         public List<Card> GetPlayerHand(string gameRoomId, string playerName)
         {
             if (_gameRooms.TryGetValue(gameRoomId, out var roomService))
@@ -127,9 +127,9 @@ namespace BluffMasters.Application.Services
                 roomService.PlayerAction(PlayerAction);
             }
         }
-        #endregion
+        #endregion Game Management
 
-        #region utility methods
+        #region Utility Methods
         public List<RoomDetails> GetGameRoomList()
         {
             List<RoomDetails> gameLobbies = _gameRooms.Select(room =>
@@ -157,18 +157,6 @@ namespace BluffMasters.Application.Services
         {
             if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
-                var playersPlayingCopy = roomService.PlayersPlaying.Select(p => new Player
-                {
-                    Username = p.Username,
-                    AvatarUrl = p.AvatarUrl,
-                    Chips = p.Chips,
-                    CurrentBet = p.CurrentBet,
-                    TotalBet = p.TotalBet,
-                    LastAction = p.LastAction,
-                    IsActionCompleted = p.IsActionCompleted,
-                    Cards = new List<Card>(p.Cards) // Deep copy of cards
-                }).ToList();
-
                 var playersInRoomCopy = roomService.PlayersInRoom.Select(p => new Player
                 {
                     Username = p.Username,
@@ -185,11 +173,11 @@ namespace BluffMasters.Application.Services
                 RoomState gameState = new()
                 {
                     PlayersInRoom = playersInRoomCopy,
-                    PlayersPlaying = playersPlayingCopy,
                     CurrentPlayer = roomService.CurrentPlayer.Username,
                     SmallBlind = roomService.SmallBlind.Username,
                     BigBlind = roomService.BigBlind.Username,
                     Winner = roomService.Winner.Username,
+                    WinningHand = roomService.WinningHand,
                     CardsOnDeck = roomService.CardsOnDeck,
                     Pot = roomService.Pot,
                     CurrentBet = roomService.CurrentBet,
@@ -201,11 +189,6 @@ namespace BluffMasters.Application.Services
                 // Player cards are only revealed at the showdown (security reasons)
                 if (gameState.CurrentGameStage != GameStage.Showdown)
                 {
-                    foreach (var player in gameState.PlayersPlaying)
-                    {
-                        player.Cards = new List<Card>();
-                    }
-
                     foreach (var player in gameState.PlayersInRoom)
                     {
                         player.Cards = new List<Card>();
@@ -232,7 +215,7 @@ namespace BluffMasters.Application.Services
             }
             return string.Empty;
         }
-        #endregion
+        #endregion Utility Methods
 
     }
 }

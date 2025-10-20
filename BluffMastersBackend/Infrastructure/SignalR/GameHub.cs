@@ -21,7 +21,7 @@ namespace BluffMasters.Infrastructure.SignalR
             _log = logger;
         }
 
-        #region game lobby management
+        #region Game Lobby Management
         public override async Task OnConnectedAsync()
         {
             _log.LogInformation($"Connection established with connection ID [{Context.ConnectionId}]");
@@ -112,9 +112,9 @@ namespace BluffMasters.Infrastructure.SignalR
             // Notify all other users about the new game lobby
             await Clients.Others.SendAsync("ReceiveGameRoomList", _gameService.GetGameRoomList());
         }
-        #endregion
+        #endregion Game Lobby Management
 
-        #region room management
+        #region Room Management
         public async Task PlayerAction(PlayerAction playerAction)
         {
             string username = _userConnectionService.GetUsername(Context.ConnectionId);
@@ -147,12 +147,7 @@ namespace BluffMasters.Infrastructure.SignalR
             });
 
             await Task.WhenAll(tasks);
-
-            //await Task.WhenAll(gameState.PlayersInLobby.Select(player =>
-            //       Clients.Client(_userConnectionService.GetConnections(player.Username).First())
-            //       .SendAsync("ReceivePlayerHand", _gameService.GetPlayerHand(gameRoomId, player.Username))
-            //       ));
         }
-        #endregion room management
+        #endregion Room Management
     }
 }

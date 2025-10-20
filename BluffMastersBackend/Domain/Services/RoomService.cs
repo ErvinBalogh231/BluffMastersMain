@@ -9,12 +9,14 @@ namespace BluffMasters.Domain.Services
         public string RoomId { get; set; } = "";
         public bool IsGameRunning { get; set; } = false;
         public List<Player> PlayersInRoom { get; set; } = [];
-        public List<Player> PlayersPlaying { get; set; } = [];
+        // Computed property: only returns players who are currently playing
+        public List<Player> PlayersPlaying => PlayersInRoom.Where(p => p.IsPlaying).ToList();
         public Player CurrentPlayer { get; set; } = new();
         public Player SmallBlind { get; set; } = new();
         public Player BigBlind { get; set; } = new();
         public Player Winner { get; set; } = new();
         public string RoomHost { get; set; } = "";
+        public List<Card> WinningHand { get; set; } = [];
         public List<Card> CardsOnDeck { get; set; } = [];
         public int Pot { get; set; }
         public int CurrentBet { get; set; }
@@ -32,15 +34,14 @@ namespace BluffMasters.Domain.Services
         {
             _deckManager.ResetDeck();
 
-            PlayersPlaying = PlayersInRoom;
-
-            PlayersPlaying.ForEach(player =>
+            PlayersInRoom.ForEach(player =>
             {
                 player.Cards = _deckManager.DealCards(2);
                 player.CurrentBet = 0;
                 player.TotalBet = 0;
                 player.IsActionCompleted = false;
                 player.LastAction = ActionType.None;
+                player.IsPlaying = true;
             });
 
             Random rng = new Random();
@@ -67,7 +68,6 @@ namespace BluffMasters.Domain.Services
         public void StopGame()
         {
             IsGameRunning = false;
-            PlayersPlaying = new();
             PlayersInRoom.ForEach(player =>
             {
                 player.Cards.Clear();
@@ -75,6 +75,7 @@ namespace BluffMasters.Domain.Services
                 player.TotalBet = 0;
                 player.IsActionCompleted = false;
                 player.LastAction = ActionType.None;
+                player.IsPlaying = false;
             });
 
             CurrentPlayer = new();
@@ -94,7 +95,8 @@ namespace BluffMasters.Domain.Services
             {
                 // If player folds he ll be removed from the active players list
                 case ActionType.Fold:
-                    PlayersPlaying.Remove(CurrentPlayer);
+                    CurrentPlayer.IsPlaying = false;
+                    CurrentPlayer.Chips -= CurrentBet;
                     break;
 
                 // Nothing happens, next players turn
@@ -111,14 +113,26 @@ namespace BluffMasters.Domain.Services
                     CurrentPlayer.Chips -= CurrentBet;
                     break;
 
-                // same, but here the players choose the bet
-                // TODO: validate that it cannot be less than the current bet
+                // Same, but here the players choose the bet
+                // Resets the round in the current stage -> all players need to act again
                 case ActionType.Raise:
                     CurrentPlayer.CurrentBet = playerAction.Bet;
                     CurrentPlayer.TotalBet += playerAction.Bet;
                     Pot += playerAction.Bet;
                     CurrentPlayer.Chips -= playerAction.Bet;
                     CurrentBet += playerAction.Bet;
+                    PlayersPlaying.ForEach(player => player.IsActionCompleted = false);
+                    break;
+
+                // Bet is similar to raise but it sets the current bet to the player s bet
+                // Resets the round in the current stage -> all players need to act again
+                case ActionType.Bet:
+                    CurrentPlayer.CurrentBet = playerAction.Bet;
+                    CurrentPlayer.TotalBet += playerAction.Bet;
+                    Pot += playerAction.Bet;
+                    CurrentPlayer.Chips -= playerAction.Bet;
+                    CurrentBet = playerAction.Bet;
+                    PlayersPlaying.ForEach(player => player.IsActionCompleted = false);
                     break;
             }
 
@@ -126,13 +140,15 @@ namespace BluffMasters.Domain.Services
             CurrentPlayer.IsActionCompleted = true;
             CurrentPlayer.LastAction = playerAction.Action;
 
-            // if all player finished at the stage, move to next stage
-            if (PlayersPlaying.All(x => x.IsActionCompleted == true))
+            // If all active players finished their action, move to next stage
+            if (PlayersPlaying.All(p => p.IsActionCompleted))
             {
-                // if all players folded or end of the round -> check winner and start a new round
+                // If all players folded or end of the round -> check winner and start a new round
                 if (GameStage == GameStage.Showdown || PlayersPlaying.Count < 2)
                 {
-                    Winner = HandRankingService.GetWinner(PlayersPlaying);
+                    var (winner, winningHand) = HandRankingService.GetWinner(PlayersPlaying, CardsOnDeck);
+                    Winner = winner;
+                    WinningHand = winningHand;
                     InitializeRound();
                     return;
                 }
