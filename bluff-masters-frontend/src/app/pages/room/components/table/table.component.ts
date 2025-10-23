@@ -5,11 +5,12 @@ import { PlayerCardComponent } from '../player-card/player-card.component';
 import { CardComponent } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../services/auth-service.service';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-table',
   standalone: true,
-  imports: [PlayerCardComponent, CardComponent, CommonModule],
+  imports: [PlayerCardComponent, CardComponent, CommonModule, MatIconModule],
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss'
 })
@@ -18,6 +19,8 @@ export class TableComponent {
   @Input() mePlayerHand?: Card[] = [];
   @Input() mePlayerName: string = '';
   @Input() communityCards: Card[] = [];
+  @Input() pot: number = 0;
+  @Input() currentPlayer: string = '';
 
   constructor(private authService: AuthService) {}
 

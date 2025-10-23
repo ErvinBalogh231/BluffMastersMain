@@ -1,22 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { SignalRService } from '../../services/signalR.service';
-import { RoomState } from '../../models/dto/game-state.dto';
-import { ActionType } from '../../enums';
-import { PlayerAction } from '../../models/dto/player-action.dto';
+import { RoomState } from '../../models/dto/room-state.dto';
 import { Card } from '../../models/card';
 import { AuthService } from '../../services/auth-service.service';
 import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
-
 import { FormsModule } from '@angular/forms';
 import { Player } from '../../models/player';
 import { TableComponent } from "./components/table/table.component";
 import { ActionPanelComponent } from "./components/action-panel/action-panel.component";
 import { LiveCoachComponent } from "./components/live-coach/live-coach.component";
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-room',
-  imports: [FormsModule, TableComponent, ActionPanelComponent, LiveCoachComponent],
+  imports: [FormsModule, TableComponent, ActionPanelComponent, LiveCoachComponent, MatIconModule],
   templateUrl: './room.component.html',
   styleUrl: './room.component.scss'
 })
@@ -91,5 +89,15 @@ export class RoomComponent implements OnInit {
 
   closeLiveCoach(): void {
     this.showLiveCoach = false;
+  }
+
+  getCurrentPlayerTotalBet(): number {
+    if (!this.roomState?.currentPlayer || !this.roomState?.playersInRoom) {
+      return 0;
+    }
+    const currentPlayer = this.roomState.playersInRoom.find(
+      p => p.username === this.roomState!.currentPlayer
+    );
+    return currentPlayer?.totalBet ?? 0;
   }
 }

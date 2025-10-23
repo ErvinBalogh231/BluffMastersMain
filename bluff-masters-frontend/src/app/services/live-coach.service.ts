@@ -4,11 +4,12 @@ import { HandAnalysisRow } from '../models/live-coach/hand-analysis-row';
 import { Recommendation } from '../models/live-coach/recommendation';
 import { CoachResult } from '../models/live-coach/coach-result';
 import { Suit, Value, GameStage, Hand } from '../enums';
-import { RoomState } from '../models/dto/game-state.dto';
+import { RoomState } from '../models/dto/room-state.dto';
 import { DeckManager } from '../utils/deck-manager';
 import { HandEvaluator } from '../utils/hand-evaluator';
 import { FileReader } from '../utils/file-reader';
 import { HandEvaluation } from '../models/live-coach/hand-evaluation';
+import { Player } from '../models/player';
 
 @Injectable({
   providedIn: 'root'
@@ -42,19 +43,19 @@ export class LiveCoachService {
    * @param roomState Community cards (0-5 pcs)
    * @returns CoachResult object (view model)
    */
-  async analyze(mePlayerHand: Card[], roomState: RoomState): Promise<CoachResult> {
+  async analyze(mePlayer: Player, roomState: RoomState): Promise<CoachResult> {
 
     // Ensure pre-flop data is loaded before analyzing
     await this.ensureDataLoaded();
 
     // Lehetséges jövőbeli kezek valószínűségeinek számítása
-    const handAnalysis = this.getPossibleHandsProbabilities(mePlayerHand, roomState);
+    const handAnalysis = this.getPossibleHandsProbabilities(mePlayer.cards, roomState);
 
     // Winning chance with Monte Carlo
-    const { winningChance, tieChance } = this.estimateWinningChance(mePlayerHand, roomState);
+    const { winningChance, tieChance } = this.estimateWinningChance(mePlayer.cards, roomState);
 
     // Ajánlás generálása a jelenlegi helyzet alapján
-    const recommendation = this.generateRecommendation(handAnalysis, winningChance, roomState);
+    const recommendation = this.generateRecommendation(handAnalysis, winningChance, tieChance, mePlayer, roomState);
 
     return { handAnalysis, recommendation, winningChance, tieChance };
   }
@@ -62,7 +63,7 @@ export class LiveCoachService {
   // ====================== HAND PROBABILITY CALCULATION ======================
 
   private getPossibleHandsProbabilities(mePlayerHand: Card[], roomState: RoomState): HandAnalysisRow[] {
-
+    const handsList: HandAnalysisRow[] = [];
     /**
       * In pre-flop there is too much complexity to calculate deterministic probabilities on the fly,
       * Data is read from pre-calculated CSV file.
@@ -84,17 +85,24 @@ export class LiveCoachService {
     const currentBestHand = HandEvaluator.getBestHand(allKnownCards);
     let outs: Map<Hand, { outs: Card[], count: number }> = new Map();
 
+    // Lets put the current best hand (if at least we have a pair) at position first with 100% chance
+    if (currentBestHand.rank > 1) {
+      handsList.push(...this.getCurrentHandOnly(currentBestHand));
+    }
+
     if (roomState.currentGameStage === 'Flop') {
       // For Flop: 2 cards remaining (Turn + River)
       outs = this.calculateFlopOuts(allKnownCards, remainingDeck, currentBestHand);
       const combinationCount = this.getCombinationCount(remainingDeck.length, 2);
-      return this.convertOutsToProbabilities(outs, combinationCount);
+      handsList.push(...this.convertOutsToProbabilities(outs, combinationCount));
+      return handsList;
 
     } else if (roomState.currentGameStage === 'Turn') {
       // For Turn: 1 card remaining (River)
       outs = this.calculateTurnOuts(allKnownCards, remainingDeck, currentBestHand);
       const combinationCount = this.getCombinationCount(remainingDeck.length, 1);
-      return this.convertOutsToProbabilities(outs, combinationCount);
+      handsList.push(...this.convertOutsToProbabilities(outs, combinationCount));
+      return handsList;
 
     } else if (roomState.currentGameStage === 'River') {
       // River: no more cards, return current hand
@@ -102,7 +110,6 @@ export class LiveCoachService {
 
     } else {
       return [];
-
     }
   }
 
@@ -202,7 +209,7 @@ export class LiveCoachService {
     currentBestHand: any
   ): Map<Hand, { outs: Card[], count: number } > {
     const outsData = new Map<Hand, { outs: Card[], count: number }>();
-    
+
     // Try all combinations of 2 cards (Turn + River)
     for (let i = 0; i < remainingDeck.length; i++) {
       for (let j = i + 1; j < remainingDeck.length; j++) {
@@ -343,7 +350,7 @@ export class LiveCoachService {
 
   private estimateWinningChance(mePlayerHand: Card[], roomState: RoomState): { winningChance: number, tieChance: number } {
     const simulations = 1000; // Number of Monte Carlo simulations
-    const activePlayers = roomState.playersPlaying.length;
+    const activePlayers = roomState.playersInRoom.filter((player: Player) => player.isPlaying).length;
     
     if (activePlayers <= 1) {
       return { winningChance: 100, tieChance: 0 }; // If only you are playing, you win
@@ -417,59 +424,79 @@ export class LiveCoachService {
   // ====================== GENERATE RECOMMENDATION ======================
 
   /**
-    * The recommendation takes into consideration the current bet:
+    * The recommendation takes into consideration the current pot:
     * - We calculate pot odds:  Risk(bet) / Risk(bet) + Reward(pot + bet)
     * -	If the calculated equity is greater than the required winning percentage, the player should call the bet, if the difference is great we can bet furthermore
     * -	If the calculated equity is less than the required winning percentage, the player should fold
     * 
-    * If there was no bet, we can suggest to check or make a small bet to build the pot with strong hands
-    * - 
+    * If there is no pot to win:
+    * - We can suggest to check or make a small bet to build the pot with strong hands
+    * - If we are at the end of the stage and have a weak hand, we can suggest to bluff to try to steal the pot
     */
   private generateRecommendation(
     handAnalysis: HandAnalysisRow[], 
-    winningChance: number, 
-    game: RoomState
+    winningChance: number,
+    tieChance: number,
+    mePlayer: Player,
+    roomState: RoomState
   ): Recommendation {
 
+    const playersPlaying = roomState.playersInRoom.filter((player: Player) => player.isPlaying);
+    const mePlayerData = playersPlaying.find((p: Player) => p.username === mePlayer.username);
     const handRank = handAnalysis.length > 0 ? HandEvaluator.getHandRank(handAnalysis[0].handType) : 1;
+    const correctedWinningChance = winningChance + (tieChance / playersPlaying.length);
+
+    // If there is a current bet, we need to consider pot odds and equity
+    if (
+      roomState.currentBet > 0 
+      && (mePlayerData?.currentBet ?? 0 < roomState.currentBet)
+      && roomState.pot > 0
+    ) {
+      const equity = roomState.currentBet / (roomState.pot + roomState.currentBet);
+
+      if (correctedWinningChance > equity + 5) {
+        const winChanceBet = (correctedWinningChance*roomState.pot) / (1 - correctedWinningChance/100);
+        const additionalBet = winChanceBet - roomState.currentBet;
+        return {
+          action: 'Raise',
+          reason: `Very good risk/reward ratio! Win chance: ${correctedWinningChance.toFixed(0)}% exceeds calculated equity: ${equity * 100}%.
+          You should raise by ${additionalBet.toFixed(0)}.`
+        };
+      } else if (correctedWinningChance > equity - 5 && correctedWinningChance < equity + 5) {
+        return {
+          action: 'Call',
+          reason: `Close to equity! Win chance: ${correctedWinningChance.toFixed(0)}% is close to calculated equity: ${equity * 100}%.
+          You should call the bet.`
+        };
+      } else {
+        return {
+          action: 'Fold',
+          reason: `Bad odds! Win chance: ${correctedWinningChance.toFixed(0)}% is lower than calculated equity: ${equity * 100}%.`
+        };
+      }
+    // No pot to win 
+    } else if (roomState.pot === 0) {
+      if (handRank >= 5) {
+        return {
+          action: 'Bet',
+          reason: `Strong hand! Win chance: ${correctedWinningChance.toFixed(0)}%. Build the pot.`
+        };
+      } else if (handRank >= 3) {
+        return {
+          action: 'Check',
+          reason: `Decent hand. Win chance: ${correctedWinningChance.toFixed(0)}%. See the next card.`
+        };
+      } else {
+        return {
+          action: 'Fold',
+          reason: `Weak hand. Win chance: ${correctedWinningChance.toFixed(0)}%. Save your chips.`
+        };
+      }
+    }
     
-
-    // Very high winning chance (>70%)
-    if (winningChance > 70 || handRank >= 9) {
-      return {
-        action: 'Raise',
-        reason: `Strong position! Win chance: ${winningChance.toFixed(1)}%. Maximize your winnings.`
-      };
-    }
-
-    // Good winning chance (50-70%)
-    if (winningChance > 50 || handRank >= 7) {
-      return {
-        action: 'Raise',
-        reason: `Good hand! Win chance: ${winningChance.toFixed(1)}%. Build the pot.`
-      };
-    }
-
-    // Moderate winning chance (35-50%)
-    if (winningChance > 35 || handRank >= 4) {
-      return {
-        action: 'Call',
-        reason: `Decent position. Win chance: ${winningChance.toFixed(1)}%. Stay in the game.`
-      };
-    }
-
-    // Low winning chance (20-35%)
-    if (winningChance > 20) {
-      return {
-        action: 'Call',
-        reason: `Risky but playable. Win chance: ${winningChance.toFixed(1)}%. Consider pot odds.`
-      };
-    }
-
-    // Very low winning chance (<20%)
     return {
       action: 'Fold',
-      reason: `Weak position. Win chance: ${winningChance.toFixed(1)}%. Save your chips.`
+      reason: `Weak position. Win chance: ${correctedWinningChance.toFixed(0)}%. Save your chips.`
     };
   }
 }

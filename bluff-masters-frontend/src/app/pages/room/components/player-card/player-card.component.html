@@ -1,17 +1,27 @@
 <div class="player-card-container">
   <div class="player-info">
-    <img [src]="player!.avatarUrl" alt="avatar" class="player-avatar" />
-    <div class="player-meta " [ngClass]="{'main-player': isMainPlayer()}">
+    <img [src]="player!.avatarUrl" alt="avatar" class="player-avatar" 
+      [ngClass]="{'is-current': isCurrentTurn}" />
+    <div class="player-meta" [ngClass]="{'main-player': isMainPlayer()}">
       <div class="player-row">
         <span class="player-name">{{ player!.username }}</span>
-        @if (player!.lastAction) {
-        <span class="player-action">{{ player!.lastAction }}</span>
+        @if (player!.currentBet > 0) {
+        <span class="player-raise">+ {{ player!.currentBet }} <mat-icon>currency_bitcoin</mat-icon></span>
         }
+
       </div>
       <div class="player-row">
         <span class="player-chips">{{ player!.chips }} <mat-icon>currency_bitcoin</mat-icon></span>
-        @if (player!.currentBet > 0) {
-        <span class="player-raise">+{{ player!.currentBet }}</span>
+        @if (player!.lastAction) {
+          @if (player!.lastAction === 'Fold') {
+            <mat-icon class="action-icon fold-icon">cancel</mat-icon>
+          }
+          @if (player!.lastAction === 'Call' || player!.lastAction === 'Check') {
+            <mat-icon class="action-icon check-icon">check_circle</mat-icon>
+          }
+          @if (player!.lastAction === 'Raise' || player!.lastAction === 'Bet') {
+            <mat-icon class="action-icon raise-icon">arrow_circle_up</mat-icon>
+          }
         }
       </div>
     </div>
@@ -19,5 +29,12 @@
       <app-card [card]="player!.cards[0]"></app-card>
       <app-card [card]="player!.cards[1]"></app-card>
     </div>
+    @if (player!.totalBet > 0) {
+      <div class="total-bet-container">
+        <img src="bitcoin.svg" alt="Bitcoin" class="total-bet-icon" />
+        <span class="total-bet-amount">{{ player!.totalBet }}</span>
+        <mat-icon>currency_bitcoin</mat-icon>
+      </div>
+    }
   </div>
 </div>

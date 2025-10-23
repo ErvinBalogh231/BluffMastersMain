@@ -4,8 +4,9 @@ import { Card } from '../../../../models/card';
 import { HandAnalysisRow } from '../../../../models/live-coach/hand-analysis-row';
 import { Recommendation } from '../../../../models/live-coach/recommendation';
 import { LiveCoachService } from '../../../../services/live-coach.service';
-import { RoomState } from '../../../../models/dto/game-state.dto';
 import { StylingUtils } from '../../../../utils/color-utils';
+import { Player } from '../../../../models/player';
+import { RoomState } from '../../../../models/dto/room-state.dto';
 
 @Component({
   selector: 'app-live-coach',
@@ -14,7 +15,7 @@ import { StylingUtils } from '../../../../utils/color-utils';
   styleUrl: './live-coach.component.scss'
 })
 export class LiveCoachComponent implements OnChanges {
-  @Input() currentHand: Card[] = [];
+  @Input() mePlayer: Player | null = null;
   @Input() communityCards: Card[] = [];
   @Input() roomState: RoomState | null = null;
   @Output() close = new EventEmitter<void>();
@@ -34,7 +35,7 @@ export class LiveCoachComponent implements OnChanges {
   }
 
   async analyzeHand(): Promise<void> {
-    if (this.currentHand.length === 0 || !this.roomState) {
+    if (!this.mePlayer || this.mePlayer.cards.length === 0 || !this.roomState) {
       this.possibleHands = [];
       this.recommendation = null;
       this.winningChance = 0;
@@ -44,7 +45,7 @@ export class LiveCoachComponent implements OnChanges {
 
     // Elemezzük a jelenlegi helyzetet
     const result = await this.liveCoachService.analyze(
-      this.currentHand,
+      this.mePlayer,
       this.roomState
     );
 

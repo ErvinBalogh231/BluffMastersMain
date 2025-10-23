@@ -9,6 +9,7 @@ export class Player {
   totalBet: number;
   lastAction: ActionType;
   isActionCompleted: boolean;
+  isPlaying: boolean;
   cards: Card[];
 
   constructor() {
@@ -19,6 +20,7 @@ export class Player {
     this.totalBet = 0;
     this.lastAction = 'None';
     this.isActionCompleted = false;
+    this.isPlaying = false;
     this.cards = [];
   }
 }

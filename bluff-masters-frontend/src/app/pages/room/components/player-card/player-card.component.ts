@@ -15,6 +15,7 @@ import { AuthService } from '../../../../services/auth-service.service';
 })
 export class PlayerCardComponent {
   @Input() player!: Player;
+  @Input() isCurrentTurn: boolean = false;
 
   constructor(private authService: AuthService) { }
 

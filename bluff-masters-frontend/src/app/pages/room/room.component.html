@@ -2,14 +2,22 @@
   <app-table [players]="roomState?.playersInRoom ?? []" 
               [mePlayerName]="mePlayer.username"
               [communityCards]="roomState?.cardsOnDeck ?? []"
-              [mePlayerHand]="mePlayer.cards">
+              [mePlayerHand]="mePlayer.cards"
+              [pot]="roomState?.pot ?? 0"
+              [currentPlayer]="roomState?.currentPlayer ?? '' ">
   </app-table>
 
   <!-- Action panel and Coach Toggle - positioned together at bottom -->
   <div class="bottom-controls-container">
     <div class="action-panel-wrapper">
       @if (roomState?.currentPlayer === mePlayer.username) {
-        <app-action-panel [maxRaise]="mePlayer.chips" [currentBet]="roomState?.currentBet ?? 0"></app-action-panel>
+        <app-action-panel 
+          [maxRaise]="mePlayer.chips" 
+          [currentBet]="roomState?.currentBet ?? 0"
+          [bigBlindBet]="roomState?.bigBlindBet ?? 1000"
+          [mePlayerTotalBet]="getCurrentPlayerTotalBet()"
+          [roomStateCurrentBet]="roomState?.currentBet ?? 0">
+        </app-action-panel>
       } @else {
         <div class="action-spacer">Waiting for other players...</div>
       }
@@ -20,14 +28,14 @@
             (click)="toggleLiveCoach()" 
             [class.active]="showLiveCoach"
             title="Toggle Live Coach">
-      🤖
+      <mat-icon fontSet="material-symbols-outlined">lightbulb_2</mat-icon>
     </button>
   </div>
 
   <!-- Live Coach Panel -->
   @if (showLiveCoach && roomState) {
     <app-live-coach 
-      [currentHand]="mePlayer.cards"
+      [mePlayer]="mePlayer"
       [communityCards]="roomState.cardsOnDeck"
       [roomState]="roomState"
       (close)="closeLiveCoach()">

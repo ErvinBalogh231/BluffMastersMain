@@ -25,24 +25,45 @@
 	border-radius: 6px;
 	cursor: pointer;
 	color: #fff;
-	background: #010035; 
+	background: #010035;
+	transition: all 0.3s ease;
+	font-weight: 600;
 }
 
-// .action-btn.check-call 
-// { 
-// }
+.action-btn.check-call {
+	background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+	border: 1px solid rgba(76, 175, 79, 0.3);
+	box-shadow: 0 2px 8px rgba(76, 175, 79, 0.2);
+}
 
-// .action-btn.fold { 
-// }
+.action-btn.check-call:hover {
+	background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+	box-shadow: 0 4px 12px rgba(76, 175, 79, 0.4);
+	transform: translateY(-2px);
+}
 
-// .action-btn.raise 
-// { 
-// }
+.action-btn.fold {
+	background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
+	border: 1px solid rgba(244, 67, 54, 0.3);
+	box-shadow: 0 2px 8px rgba(244, 67, 54, 0.2);
+}
 
-.action-btn:hover {
-  background: #00066c;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+.action-btn.fold:hover {
+	background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+	box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+	transform: translateY(-2px);
+}
+
+.action-btn.raise {
+	background: linear-gradient(135deg, #f57c00 0%, #e65100 100%);
+	border: 1px solid rgba(255, 152, 0, 0.3);
+	box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+}
+
+.action-btn.raise:hover {
+	background: linear-gradient(135deg, #fb8c00 0%, #f57c00 100%);
+	box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
+	transform: translateY(-2px);
 }
 
 .action-btn:active {
@@ -80,7 +101,7 @@ input[type="range"]::-webkit-slider-thumb {
 	width: 20px;
 	height: 20px;
 	border-radius: 50%;
-	background: #f9a825;
+	background: #f9c025;
 	cursor: pointer;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
@@ -90,7 +111,7 @@ input[type="range"]::-moz-range-thumb {
 	width: 20px;
 	height: 20px;
 	border-radius: 50%;
-	background: #f9a825; /* Arany szín */
+	background: #ffc21a; /* Arany szín */
 	cursor: pointer;
 	border: none;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);

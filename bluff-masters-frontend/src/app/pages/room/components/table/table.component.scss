@@ -25,8 +25,6 @@
 .seat-5 { right: -110px; bottom: 30px; }
 .seat-6 { right: -180px; top: 80px; }
 
-
-
 .deck {
   position: absolute;
   left: 50%;
@@ -40,6 +38,39 @@
   z-index: 3;
 }
 
+.pot-display {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -120px);
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  padding: 8px 16px;
+}
+
+.pot-icon {
+  width: 35px;
+  height: 35px;
+  margin-right: 8px;
+  filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+.pot-amount {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffae00;
+  text-shadow: 0 2px 4px #000000da;
+}
+
+mat-icon {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffae00;
+  text-shadow: 0 2px 4px #000000da;
+  letter-spacing: 0.5px;
+}
+
 .community-cards {
   position: absolute;
   left: 50%;
@@ -48,9 +79,4 @@
   gap: 12px;
   transform: translate(-50%, -50%);
   z-index: 4;
-}
-
-.community-cards app-card {
-  width: 80px;
-  height: 110px;
 }

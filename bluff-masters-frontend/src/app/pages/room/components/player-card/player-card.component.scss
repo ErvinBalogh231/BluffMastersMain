@@ -5,14 +5,22 @@
   align-items: center;
   border-radius: 12px;
   padding: 16px 20px;
-  min-width: 200px;
+  min-width: 230px;
   margin: 8px;
   opacity: 1;
 }
 
 .player-meta.main-player {
-  box-shadow: 0 4px 16px #ffd70099;
-  border: 2px solid #ffd700;
+  background: linear-gradient(135deg, #2a3f5f 0%, #1a2535 100%);
+  box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 215, 0, 0.1);
+  border: 2px solid rgba(255, 215, 0, 0.5);
+}
+
+.player-meta.main-player::before {
+  content: '';
+  background: linear-gradient(45deg, #ffd700, transparent, #ffd700);
+  border-radius: 8px;
+  z-index: -1;
 }
 
 .player-info {
@@ -35,6 +43,20 @@
   z-index: 10;
 }
 
+.player-avatar.is-current {
+  box-shadow: 0 0 10px 4px #ffd82c;
+  animation: avatarGlow 2s ease-in-out infinite;
+}
+
+@keyframes avatarGlow {
+  0%, 100% {
+    box-shadow: 0 0 12px 4px #ffd82c;
+  }
+  50% {
+    box-shadow: 0 0 20px 8px #ffd82c;
+  }
+}
+
 .player-meta {
   display: flex;
   flex-direction: column;
@@ -52,6 +74,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 24px;
 }
 
 .player-name {
@@ -66,11 +89,22 @@
   display: flex;
   align-items: center;
   gap: 1px;
+  font-weight: 600;
 }
 
 .player-raise {
-  color: #ff5252;
-  font-size: 0.95rem;
+  color: #ffae00;
+  font-size: 1rem;
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  font-weight: 600;
+}
+
+.player-raise mat-icon {
+  position: relative;
+  top: 7px;
+  left: 2px;
 }
 
 .player-action {
@@ -80,7 +114,7 @@
 
 .player-cards {
   position: relative;
-  top: -120px;
+  top: -140px;
   left: -10px;
 }
 
@@ -95,4 +129,51 @@
   z-index: 2;
   margin-left: 30px;
   transform: translateY(3px) rotate(10deg);
+}
+
+.action-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.fold-icon {
+  color: #f44336; // Piros
+}
+
+.check-icon {
+  color: #4caf50; // Zöld
+}
+
+.raise-icon {
+  color: #ffae00; // Narancs
+}
+
+.total-bet-container .total-bet-icon {
+  width: 30px;
+  position: relative;
+  top: 10px;
+  height: 30px;
+  margin-right: 15px;
+  filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+.total-bet-container {
+  position: relative;
+  top: -130px;
+  left: 110px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffae00;
+  text-shadow: 0 2px 4px #000000da;
+  z-index: 20;
+}
+
+.total-bet-container mat-icon {
+  position: relative;
+  top: 9px;
+  font-size: 20px;
+  color: #ffae00;
+  text-shadow: 0 2px 4px #000000da;
+  letter-spacing: 0.5px;
 }

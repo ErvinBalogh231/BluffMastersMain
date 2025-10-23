@@ -22,9 +22,9 @@
       <h4>Winning Chance</h4>
       <div class="win-chance-display">
         <div class="percentage-row">
-          <div class="win-percentage" [style.color]="getWinChanceColor()">Win: {{ winningChance.toFixed(1) }}%</div>
+          <div class="win-percentage" [style.color]="getWinChanceColor()">Win: {{ winningChance.toFixed(0) }}%</div>
           @if (tieChance > 0) {
-            <div class="tie-percentage">Tie: {{ tieChance.toFixed(1) }}%</div>
+            <div class="tie-percentage">Tie: {{ tieChance.toFixed(0) }}%</div>
           }
         </div>
         <div class="win-chance-bar">

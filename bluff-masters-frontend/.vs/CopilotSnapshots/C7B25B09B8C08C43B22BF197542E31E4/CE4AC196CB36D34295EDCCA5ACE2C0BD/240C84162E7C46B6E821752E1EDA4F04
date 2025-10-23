@@ -1,10 +1,10 @@
-import { ActionType, GameStage } from '../../enums';
+﻿import { ActionType, GameStage } from '../../enums';
 import { Card } from '../card';
 import { Player } from '../player';
 
 export interface RoomState {
     playersInRoom: Player[];
-    playersPlaying: Player[];
+    playersPlaying: Player[]; // Active players only (isPlaying = true)
     currentPlayer: string;
     smallBlind: string;
     bigBlind: string;
