@@ -126,6 +126,24 @@ namespace BluffMasters.Infrastructure.SignalR
 
             // Game state is sent to all players in the game lobby
             await Clients.Group(roomId).SendAsync("ReceiveRoomState", gameState);
+
+            // If round ended, automatically start next round after delay for animations
+            if (gameState.CurrentGameStage == GameStage.RoundEnd)
+            {
+                _log.LogInformation($"Round ended in room [{roomId}], starting next round in 5 seconds...");
+                
+                // Wait for frontend animations to complete (adjust delay as needed)
+                await Task.Delay(TimeSpan.FromSeconds(5));
+                
+                _gameService.StartNextRound(roomId);
+                RoomState newRoundState = _gameService.GetCurrentRoomState(roomId);
+                
+                _log.LogInformation($"New round started in room [{roomId}]");
+                await Clients.Group(roomId).SendAsync("ReceiveRoomState", newRoundState);
+                
+                if (newRoundState.CurrentGameStage == GameStage.PreFlop && newRoundState.IsGameRunning)
+                    await SendPlayerHands(roomId);
+            }
         }
 
         private async Task SendPlayerHands(string gameRoomId)

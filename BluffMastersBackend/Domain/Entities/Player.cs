@@ -5,8 +5,8 @@
         public string Username { get; set; } = "";
         public string AvatarUrl { get; set; } = "";
         public int Chips { get; set; } = 0;
-        public int CurrentBet { get; set; } = 0;
         public int TotalBet { get; set; } = 0;
+        public int CurrentBet { get; set; } = 0;
         public ActionType LastAction { get; set; } = ActionType.None;
         public bool IsActionCompleted { get; set; } = false;
         public bool IsPlaying { get; set; } = false;
@@ -24,7 +24,7 @@
         public override string ToString()
         {
             var cardsList = Cards.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", Cards.Select(c => $@"""{c.Value} of {c.Suit}"""))}\n\t"
+                ? $"\n\t\t{string.Join(",\n\t\t", Cards.Select(c => $@"""{c.Value} of {c.Suit}"""))}\n"
                 : "";
 
             return

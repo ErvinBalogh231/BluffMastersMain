@@ -72,7 +72,7 @@ namespace BluffMasters.Application.Services
 
                 // Start game if there are at least 2 players at the table and the game is not already running
                 if (roomService.PlayersInRoom.Count > 1 && !roomService.IsGameRunning)
-                    roomService.StartGame();
+                    roomService.StartRoom();
 
                 return true;
             }
@@ -99,7 +99,7 @@ namespace BluffMasters.Application.Services
                 if (roomService.PlayersInRoom.Count < 2)
                 {
                     // If not enough players stop the lobby
-                    roomService.StopGame();
+                    roomService.StopRoom();
                 }
                 
                 return true;
@@ -125,6 +125,18 @@ namespace BluffMasters.Application.Services
             if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
                 roomService.PlayerAction(PlayerAction);
+            }
+        }
+
+        public void StartNextRound(string roomId)
+        {
+            if (_gameRooms.TryGetValue(roomId, out var roomService))
+            {
+                // Only start next round if we are in RoundEnd stage
+                if (roomService.GameStage == GameStage.RoundEnd)
+                {
+                    roomService.InitializeRound();
+                }
             }
         }
         #endregion Game Management
@@ -166,10 +178,10 @@ namespace BluffMasters.Application.Services
                     TotalBet = p.TotalBet,
                     LastAction = p.LastAction,
                     IsActionCompleted = p.IsActionCompleted,
+                    IsPlaying = p.IsPlaying,
                     Cards = new List<Card>(p.Cards) // Deep copy of cards
                 }).ToList();
 
-                // TODO: Using DTO instead of the model
                 RoomState gameState = new()
                 {
                     PlayersInRoom = playersInRoomCopy,
@@ -183,11 +195,12 @@ namespace BluffMasters.Application.Services
                     CurrentBet = roomService.CurrentBet,
                     LastAction = roomService.LastAction,
                     CurrentGameStage = roomService.GameStage,
-                    IsGameRunning = roomService.IsGameRunning
+                    IsGameRunning = roomService.IsGameRunning,
+                    BigBlindBet = RoomService._BigBlindBet
                 };
 
-                // Player cards are only revealed at the showdown (security reasons)
-                if (gameState.CurrentGameStage != GameStage.Showdown)
+                // Player cards are only revealed at the showdown or round end (security reasons)
+                if (gameState.CurrentGameStage != GameStage.Showdown && gameState.CurrentGameStage != GameStage.RoundEnd)
                 {
                     foreach (var player in gameState.PlayersInRoom)
                     {

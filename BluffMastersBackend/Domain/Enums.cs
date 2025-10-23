@@ -21,7 +21,8 @@
         Flop,
         Turn,
         River,
-        Showdown
+        Showdown,
+        RoundEnd
     }
 
     public enum ActionType

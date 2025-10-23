@@ -17,19 +17,20 @@ namespace BluffMasters.API.DTOs
         public ActionType LastAction { get; set; }
         public GameStage CurrentGameStage { get; set; }
         public bool IsGameRunning { get; set; } = false;
+        public int BigBlindBet { get; set; }
 
         public override string ToString()
         {
             var playersInRoomList = PlayersInRoom.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", PlayersInRoom.Select(p => $@"{{ ""Username"": ""{p.Username}"", ""Chips"": {p.Chips}, ""IsPlaying"": {p.IsPlaying.ToString().ToLower()} }}"))}\n\t"
+                ? $"\n\t\t{string.Join(",\n\t\t", PlayersInRoom.Select(p => p.ToString()))}\n\t"
                 : "";
 
             var cardsOnDeckList = CardsOnDeck.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", CardsOnDeck.Select(c => $@"""{c.Value} of {c.Suit}"""))}\n\t"
+                ? $"\n\t\t{string.Join(",\n\t\t", CardsOnDeck.Select(c => $@"""{c.ToString()}"""))}\n\t"
                 : "";
 
-            var winningHand = CardsOnDeck.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", WinningHand.Select(c => $@"""{c.Value} of {c.Suit}"""))}\n\t"
+            var winningHandList = WinningHand.Count > 0
+                ? $"\n\t\t{string.Join(",\n\t\t", WinningHand.Select(c => $@"""{c.ToString()}"""))}\n\t"
                 : "";
 
             return 
@@ -39,13 +40,14 @@ namespace BluffMasters.API.DTOs
 	                ""SmallBlind"": ""{SmallBlind}"",
 	                ""BigBlind"": ""{BigBlind}"",
 	                ""Winner"": ""{Winner}"",
-                    ""WinningHand"": [{winningHand}],
+	                ""WinningHand"": [{winningHandList}],
 	                ""CardsOnDeck"": [{cardsOnDeckList}],
 	                ""Pot"": {Pot},
 	                ""CurrentBet"": {CurrentBet},
 	                ""LastAction"": ""{LastAction}"",
 	                ""CurrentGameStage"": ""{CurrentGameStage}"",
-	                ""IsGameRunning"": {IsGameRunning.ToString().ToLower()}
+	                ""IsGameRunning"": {IsGameRunning.ToString().ToLower()},
+	                ""BigBlindBet"": {BigBlindBet}
                 }}";
         }
     }
