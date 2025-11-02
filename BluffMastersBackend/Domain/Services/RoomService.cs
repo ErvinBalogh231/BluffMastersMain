@@ -14,18 +14,17 @@ namespace BluffMasters.Domain.Services
         public Player CurrentPlayer { get; set; } = new();
         public Player SmallBlind { get; set; } = new();
         public Player BigBlind { get; set; } = new();
-        public Player Winner { get; set; } = new();
         public string RoomHost { get; set; } = "";
-        public List<Card> WinningHand { get; set; } = [];
         public List<Card> CardsOnDeck { get; set; } = [];
         public int Pot { get; set; }
         public int CurrentBet { get; set; }
         public ActionType LastAction { get; set; }
         public GameStage GameStage { get; set; } = GameStage.PreFlop;
+        public RoundResult RoundResult { get; set; } = new();
+        public int BigBlindBet { get; set; }
 
         private DeckManager _deckManager;
 
-        public const int _BigBlindBet = 10;
         public RoomService()
         {
             _deckManager = new DeckManager();
@@ -52,18 +51,16 @@ namespace BluffMasters.Domain.Services
             CurrentPlayer = SmallBlind;
 
             // Initial betting
-            SmallBlind.TotalBet = _BigBlindBet/2;
-            BigBlind.TotalBet = _BigBlindBet;
-            CurrentBet = _BigBlindBet;
-            SmallBlind.Chips -= _BigBlindBet/2;
-            BigBlind.Chips -= _BigBlindBet;
+            SmallBlind.TotalBet = BigBlindBet/2;
+            BigBlind.TotalBet = BigBlindBet;
+            CurrentBet = BigBlindBet;
+            SmallBlind.Chips -= BigBlindBet/2;
+            BigBlind.Chips -= BigBlindBet;
 
-            Winner = new();
             CardsOnDeck.Clear();
             GameStage = GameStage.PreFlop;
-            //TODO: Use custom RNG service instead
-            
             LastAction = ActionType.None;
+            RoundResult = new();
         }
 
         public void StartRoom()
@@ -88,12 +85,12 @@ namespace BluffMasters.Domain.Services
             CurrentPlayer = new();
             SmallBlind = new();
             BigBlind = new();
-            Winner = new();
             CardsOnDeck.Clear();
             Pot = 0;
             CurrentBet = 0;
             LastAction = ActionType.None;
             GameStage = GameStage.PreFlop;
+            RoundResult = new();
         }
 
         public void PlayerAction(PlayerAction playerAction)
@@ -103,6 +100,9 @@ namespace BluffMasters.Domain.Services
                 // If player folds he ll be removed from the active players list
                 case ActionType.Fold:
                     CurrentPlayer.IsPlaying = false;
+                    // If the one who folded was the smallblind, shift smallblind post
+                    if (CurrentPlayer == SmallBlind)
+                        SmallBlind = GetNextPlayer(CurrentPlayer);
                     break;
 
                 // Nothing happens, next players turn
@@ -144,29 +144,29 @@ namespace BluffMasters.Domain.Services
             CurrentPlayer.LastAction = playerAction.Action;
 
             // If all active players finished their action, move to next stage
-            if (PlayersPlaying.All(p => p.IsActionCompleted))
+            if (PlayersPlaying.All(p => p.IsActionCompleted) || PlayersPlaying.Count < 2)
             {
-                GameStage = GetNextGameState();
+                if (PlayersPlaying.Count >= 2)
+                    GameStage = GetNextGameState();
 
-                // Count the pot
-                Pot += PlayersPlaying.Sum(p => p.TotalBet);
+                // Count the pot (include players who folded)
+                Pot += PlayersInRoom.Sum(p => p.TotalBet);
                 CurrentBet = 0;
-                PlayersPlaying.ForEach(player =>
+                PlayersInRoom.ForEach(player =>
                 {
                     player.CurrentBet = 0;
                     player.TotalBet = 0;
                     player.LastAction = ActionType.None;
                 });
-                PlayersPlaying.ForEach(player => player.IsActionCompleted = false);
+                PlayersInRoom.ForEach(player => player.IsActionCompleted = false);
                 CurrentPlayer = SmallBlind;
 
                 // If all players folded or end of the round -> check winner and set to RoundEnd stage
                 if (GameStage == GameStage.Showdown || PlayersPlaying.Count < 2)
                 {
-                    var (winner, winningHand) = HandRankingService.GetWinner(PlayersPlaying, CardsOnDeck);
-                    Winner = winner;
-                    WinningHand = winningHand;
-                    Winner.Chips += Pot;
+                    RoundResult = HandRankingService.GetWinner(PlayersPlaying, CardsOnDeck);
+                    Player winner = PlayersPlaying.First(p => p.Username == RoundResult.WinnerName);
+                    winner.Chips += Pot;
                     GameStage = GameStage.RoundEnd;
                     return;
                 }
@@ -179,9 +179,33 @@ namespace BluffMasters.Domain.Services
         
         public Player GetNextPlayer(Player currentPlayer)
         {
-            if (currentPlayer == null || !PlayersPlaying.Any()) return SmallBlind;
+            if (currentPlayer == null || !PlayersPlaying.Any()) 
+                return new Player();
 
-            return PlayersPlaying[(PlayersPlaying.IndexOf(currentPlayer) + 1) % PlayersPlaying.Count];
+            int currentIndex = PlayersPlaying.FindIndex(p => p.Username == currentPlayer.Username);
+            if (currentIndex == -1)
+                return PlayersPlaying[0];
+
+            int playersCount = PlayersPlaying.Count;
+            int checkedPlayers = 0;
+            int nextIndex = currentIndex;
+
+            // Find next player who hasn't acted yet
+            do
+            {
+                nextIndex = (nextIndex + 1) % playersCount;
+                checkedPlayers++;
+
+                // If we've checked all players and none are available, return the next in order
+                if (checkedPlayers >= playersCount)
+                {
+                    nextIndex = (currentIndex + 1) % playersCount;
+                    break;
+                }
+            }
+            while (PlayersPlaying[nextIndex].IsActionCompleted);
+
+            return PlayersPlaying[nextIndex];
         }
 
         private GameStage GetNextGameState()

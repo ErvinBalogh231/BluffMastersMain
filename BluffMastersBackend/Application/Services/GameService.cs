@@ -1,10 +1,11 @@
-﻿using System.Collections.Concurrent;
-using BluffMasters.API.DTOs;
+﻿using BluffMasters.API.DTOs;
 using BluffMasters.Application.Models;
 using BluffMasters.Domain;
 using BluffMasters.Domain.Entities;
 using BluffMasters.Domain.Services;
 using BluffMasters.Infrastructure.Persistance.Repositories;
+using System.Collections.Concurrent;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace BluffMasters.Application.Services
 {
@@ -21,13 +22,13 @@ namespace BluffMasters.Application.Services
         }
 
         #region Game Lobby Management
-        public async Task<string> CreateGameRoom(string playerName)
+        public async Task<string> CreateGameRoom(string playerName, int bigBlindBet)
         {
             if (string.IsNullOrEmpty(playerName)) return string.Empty;
 
             string roomId = Guid.NewGuid().ToString();
 
-            if (!_gameRooms.TryAdd(roomId, new RoomService() { RoomHost = playerName, RoomId = roomId } )) 
+            if (!_gameRooms.TryAdd(roomId, new RoomService() { RoomHost = playerName, RoomId = roomId, BigBlindBet = bigBlindBet } )) 
                 return string.Empty;
 
             if (_gameRooms.TryGetValue(roomId, out var roomService))
@@ -86,22 +87,32 @@ namespace BluffMasters.Application.Services
 
             if (_gameRooms.TryGetValue(roomId, out var roomService))
             {
-                // First autofolds, if he was the current player move to next player
+                // First autofolds: his chips get lost 
+                roomService.Pot += roomService.PlayersInRoom.FirstOrDefault(player => playerName == player.Username)!.TotalBet;
+
+                // If he was the current player move to next player
                 if (playerName == roomService.CurrentPlayer.Username)
-                {
                     roomService.CurrentPlayer = roomService.GetNextPlayer(roomService.CurrentPlayer);
-                }
-                
-                roomService.PlayersPlaying.RemoveAll(player => player.Username == playerName);
+
+                // If he was the small blind small, get the next player as smallblind
+                if (playerName == roomService.SmallBlind.Username)
+                    roomService.SmallBlind = roomService.GetNextPlayer(roomService.SmallBlind);
+
                 // Than leave table
                 roomService.PlayersInRoom.RemoveAll(player => player.Username == playerName);
 
-                if (roomService.PlayersInRoom.Count < 2)
+                if (roomService.PlayersInRoom.Count == 0)
+                {
+                    // If 0 players delete the room
+                    _gameRooms.TryRemove(roomId, out _);
+                    _log.LogInformation($"Game room [{roomId}] deleted - no players remaining");
+                }
+                else if (roomService.PlayersInRoom.Count < 2)
                 {
                     // If not enough players stop the lobby
                     roomService.StopRoom();
                 }
-                
+
                 return true;
             }
 
@@ -154,7 +165,8 @@ namespace BluffMasters.Application.Services
                         RoomId = room.Key,
                         PlayerCount = roomService.PlayersInRoom.Count,
                         IsRunning = roomService.IsGameRunning,
-                        HostUsername = roomService.RoomHost
+                        HostUsername = roomService.RoomHost,
+                        BigBlindBet = roomService.BigBlindBet
                     };
 
                     return roomDetail;
@@ -188,15 +200,14 @@ namespace BluffMasters.Application.Services
                     CurrentPlayer = roomService.CurrentPlayer.Username,
                     SmallBlind = roomService.SmallBlind.Username,
                     BigBlind = roomService.BigBlind.Username,
-                    Winner = roomService.Winner.Username,
-                    WinningHand = roomService.WinningHand,
                     CardsOnDeck = roomService.CardsOnDeck,
                     Pot = roomService.Pot,
                     CurrentBet = roomService.CurrentBet,
                     LastAction = roomService.LastAction,
                     CurrentGameStage = roomService.GameStage,
                     IsGameRunning = roomService.IsGameRunning,
-                    BigBlindBet = RoomService._BigBlindBet
+                    BigBlindBet = roomService.BigBlindBet,
+                    RoundResult = roomService.RoundResult
                 };
 
                 // Player cards are only revealed at the showdown or round end (security reasons)

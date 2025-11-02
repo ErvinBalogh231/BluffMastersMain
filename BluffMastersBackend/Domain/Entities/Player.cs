@@ -1,4 +1,7 @@
-﻿namespace BluffMasters.Domain.Entities
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace BluffMasters.Domain.Entities
 {
     public class Player
     {
@@ -7,7 +10,10 @@
         public int Chips { get; set; } = 0;
         public int TotalBet { get; set; } = 0;
         public int CurrentBet { get; set; } = 0;
+        
+        [JsonConverter(typeof(JsonStringEnumConverter))]
         public ActionType LastAction { get; set; } = ActionType.None;
+        
         public bool IsActionCompleted { get; set; } = false;
         public bool IsPlaying { get; set; } = false;
 
@@ -23,22 +29,44 @@
 
         public override string ToString()
         {
-            var cardsList = Cards.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", Cards.Select(c => $@"""{c.Value} of {c.Suit}"""))}\n"
-                : "";
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                Converters = { new JsonStringEnumConverter() }
+            };
+            
+            return JsonSerializer.Serialize(this, options);
+        }
 
-            return
-                $@"{{
-	                ""Username"": ""{Username}"",
-	                ""AvatarUrl"": ""{AvatarUrl}"",
-	                ""Chips"": {Chips},
-	                ""CurrentBet"": {CurrentBet},
-	                ""TotalBet"": {TotalBet},
-	                ""LastAction"": ""{LastAction}"",
-	                ""IsActionCompleted"": {IsActionCompleted.ToString().ToLower()},
-	                ""IsPlaying"": {IsPlaying.ToString().ToLower()},
-	                ""Cards"": [{cardsList}]
-                }}";
+        public override bool Equals(object? obj)
+        {
+            if (obj == null || GetType() != obj.GetType())
+                return false;
+
+            Player other = (Player)obj;
+            return Username == other.Username;
+        }
+
+        public override int GetHashCode()
+        {
+            return Username?.GetHashCode() ?? 0;
+        }
+
+        public static bool operator ==(Player? left, Player? right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+
+            if (left is null || right is null)
+                return false;
+
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(Player? left, Player? right)
+        {
+            return !(left == right);
         }
     }
 }

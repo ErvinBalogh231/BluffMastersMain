@@ -5,15 +5,23 @@ namespace BluffMasters.Domain.Services
 {
     public static class HandRankingService
     {
-        public static (Player Winner, List<Card> WinningHand) GetWinner(List<Player> players, List<Card> communityCards)
+        public static RoundResult GetWinner(List<Player> players, List<Card> communityCards)
         {
             if (players == null || players.Count == 0)
-                return (new Player(), new List<Card>());
+                return new RoundResult();
 
             if (players.Count == 1)
             {
-                var singlePlayerHand = GetBestHand(players[0].Cards.Concat(communityCards).ToList());
-                return (players[0], singlePlayerHand.Cards);
+                var singlePlayerBestHand = GetBestHand(players[0].Cards.Concat(communityCards).ToList());
+                
+                RoundResult singlePlayerResult = new RoundResult
+                {
+                    WinnerName = players[0].Username,
+                    WinningCards = singlePlayerBestHand.Cards,
+                    WinningHand = singlePlayerBestHand.HandType
+                };
+
+                return singlePlayerResult;
             }
 
             var playerEvaluations = players.Select(player =>
@@ -30,7 +38,15 @@ namespace BluffMasters.Domain.Services
                 .ToList();
 
             var winner = sortedPlayers.First();
-            return (winner.Player, winner.Evaluation.Cards);
+
+            RoundResult roundResult = new RoundResult
+            {
+                WinnerName = winner.Player.Username,
+                WinningCards = winner.Evaluation.Cards,
+                WinningHand = winner.Evaluation.HandType
+            };
+
+            return roundResult;
         }
 
         public static HandEvaluation GetBestHand(List<Card> cards)

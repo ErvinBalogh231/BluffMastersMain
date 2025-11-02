@@ -1,5 +1,7 @@
 ﻿using BluffMasters.Domain;
 using BluffMasters.Domain.Entities;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BluffMasters.API.DTOs
 {
@@ -9,46 +11,31 @@ namespace BluffMasters.API.DTOs
         public string CurrentPlayer { get; set; } = "";
         public string SmallBlind { get; set; } = "";
         public string BigBlind { get; set; } = "";
-        public string Winner { get; set; } = "";
-        public List<Card> WinningHand { get; set; } = [];
         public List<Card> CardsOnDeck { get; set; } = [];
         public int Pot { get; set; }
         public int CurrentBet { get; set; }
+        
+        [JsonConverter(typeof(JsonStringEnumConverter))]
         public ActionType LastAction { get; set; }
+        
+        [JsonConverter(typeof(JsonStringEnumConverter))]
         public GameStage CurrentGameStage { get; set; }
+        
         public bool IsGameRunning { get; set; } = false;
         public int BigBlindBet { get; set; }
+        public RoundResult RoundResult { get; set; } = new();
 
         public override string ToString()
         {
-            var playersInRoomList = PlayersInRoom.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", PlayersInRoom.Select(p => p.ToString()))}\n\t"
-                : "";
-
-            var cardsOnDeckList = CardsOnDeck.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", CardsOnDeck.Select(c => $@"""{c.ToString()}"""))}\n\t"
-                : "";
-
-            var winningHandList = WinningHand.Count > 0
-                ? $"\n\t\t{string.Join(",\n\t\t", WinningHand.Select(c => $@"""{c.ToString()}"""))}\n\t"
-                : "";
-
-            return 
-                $@"{{
-	                ""PlayersInRoom"": [{playersInRoomList}],
-	                ""CurrentPlayer"": ""{CurrentPlayer}"",
-	                ""SmallBlind"": ""{SmallBlind}"",
-	                ""BigBlind"": ""{BigBlind}"",
-	                ""Winner"": ""{Winner}"",
-	                ""WinningHand"": [{winningHandList}],
-	                ""CardsOnDeck"": [{cardsOnDeckList}],
-	                ""Pot"": {Pot},
-	                ""CurrentBet"": {CurrentBet},
-	                ""LastAction"": ""{LastAction}"",
-	                ""CurrentGameStage"": ""{CurrentGameStage}"",
-	                ""IsGameRunning"": {IsGameRunning.ToString().ToLower()},
-	                ""BigBlindBet"": {BigBlindBet}
-                }}";
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+                Converters = { new JsonStringEnumConverter() }
+            };
+            
+            return JsonSerializer.Serialize(this, options);
         }
     }
 }

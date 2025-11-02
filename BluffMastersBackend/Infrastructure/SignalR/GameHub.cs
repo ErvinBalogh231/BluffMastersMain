@@ -79,6 +79,8 @@ namespace BluffMasters.Infrastructure.SignalR
                 // If game is in pre flop stage send player hands
                 if (roomState.CurrentGameStage == GameStage.PreFlop && roomState.IsGameRunning)
                     await SendPlayerHands(gameRoomId);
+                // Notify all users about the updated game lobby list
+                await Clients.Others.SendAsync("ReceiveGameRoomList", _gameService.GetGameRoomList());
             }
             else
                 await Clients.Caller.SendAsync("InvalidRoomId");
@@ -94,16 +96,18 @@ namespace BluffMasters.Infrastructure.SignalR
 
                 await Groups.RemoveFromGroupAsync(Context.ConnectionId, gameLobbyId);
                 await Clients.OthersInGroup(gameLobbyId).SendAsync("ReceiveRoomState", _gameService.GetCurrentRoomState(gameLobbyId));
+                // Notify all users about the updated game lobby list
+                await Clients.Others.SendAsync("ReceiveGameRoomList", _gameService.GetGameRoomList());
             }
         }
 
-        public async Task CreateGameRoom()
+        public async Task CreateGameRoom(int bigBlindBet)
         {
             string username = _userConnectionService.GetUsername(Context.ConnectionId);
-            string gameRoomId = await _gameService.CreateGameRoom(username);
+            string gameRoomId = await _gameService.CreateGameRoom(username, bigBlindBet);
             if (string.IsNullOrEmpty(gameRoomId)) return;
             
-            _log.LogInformation($"Game room [{gameRoomId}] created by [{username}]");
+            _log.LogInformation($"Game room [{gameRoomId}] [{bigBlindBet/2}/{bigBlindBet}] created by [{username}]");
 
             await Groups.AddToGroupAsync(Context.ConnectionId, gameRoomId);
             // If player entered to room , send him the room Id and then the current game state
