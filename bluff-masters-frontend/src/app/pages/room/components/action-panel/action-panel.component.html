@@ -1,7 +1,11 @@
 <div class="action-panel">
     
   <div class="actions">
-    <button class="action-btn check-call" (click)="sendPlayerAction('Check')">{{ checkOrCall }}</button>
+    <button 
+      class="action-btn" 
+      [class.check]="checkOrCall === 'Check'"
+      [class.call]="checkOrCall === 'Call'"
+      (click)="sendPlayerAction('Check')">{{ checkOrCall }}</button>
     <button class="action-btn raise" (click)="sendPlayerAction('Raise')">{{ raiseOrBet }}</button>
     <button class="action-btn fold" (click)="sendPlayerAction('Fold')">Fold</button>
   </div>
@@ -13,7 +17,6 @@
       type="range" 
       [min]="minBet" 
       [max]="maxRaise" 
-      [step]="bigBlindBet"
       [value]="betInput" 
       (input)="onSliderChange($event)">
   </div>

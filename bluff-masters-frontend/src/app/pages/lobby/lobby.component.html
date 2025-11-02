@@ -10,9 +10,21 @@
     <!-- Header -->
     <div class="dashboard-header">
       <h1>Game rooms</h1>
-      <button (click)=createGameRoom() class="custom-btn primary-btn">
-        Create room
-      </button>
+      <div class="header-controls">
+        <div class="big-blind-selector">
+          @for (amount of bigBlindOptions; track amount) {
+            <button 
+              class="blind-btn"
+              [class.active]="selectedBigBlind === amount"
+              (click)="selectBigBlind(amount)">
+              {{ amount / 2 }}/{{ amount }}
+            </button>
+          }
+        </div>
+        <button (click)="createGameRoom()" class="custom-btn primary-btn">
+          Create room
+        </button>
+      </div>
     </div>
 
     <!-- Table -->
@@ -22,9 +34,9 @@
           <tr>
             <th>Room ID</th>
             <th>Host</th>
+            <th>Stakes</th>
             <th>Running</th>
             <th>Players</th>
-            <th>Status</th>
           </tr>
         </thead>
         <tbody>
@@ -32,13 +44,20 @@
           <tr (click)=joinGameRoom(room.roomId)>
             <td>{{room.roomId}}</td>
             <td>{{room.hostUsername}}</td>
-            <td>{{room.isRunning}}</td>
-            <td>{{room.playerCount}}/7</td>
+            <td>{{room.bigBlindBet / 2}}/{{room.bigBlindBet}}</td>
             <td>
-              @if (room.playerCount < 7)
-              {<span class="status-badge open">Open</span>}
-              @else
-              {<span class="status-badge close">Closed</span>}
+              @if (room.isRunning) {
+                <span class="status-badge running">Running</span>
+              } @else {
+                <span class="status-badge waiting">Waiting</span>
+              }
+            </td>
+            <td>
+              @if (room.playerCount < 7) {
+                <span class="status-badge open">{{room.playerCount}}/7</span>
+              } @else {
+                <span class="status-badge closed">{{room.playerCount}}/7</span>
+              }
             </td>
           </tr>
           }

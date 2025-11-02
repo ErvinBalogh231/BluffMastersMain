@@ -4,8 +4,8 @@
   right: 60px;
   width: 380px;
   max-height: 80vh;
-  background: #707eca46;
-  border: 2px solid #889aff46;
+  background: rgba(112, 126, 202, 0.275);
+  border: 2px solid rgba(136, 154, 255, 0.275);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(10px);
@@ -30,8 +30,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 20px;
-  background: #010035;
-  color: #ffffff;
+  background: rgb(1, 0, 53);
+  color: rgb(255, 255, 255);
   
   h3 {
     margin: 0;
@@ -45,7 +45,7 @@
   border: none;
   font-size: 1.5rem;
   font-weight: bold;
-  color: #000;
+  color: rgb(0, 0, 0);
   cursor: pointer;
   width: 30px;
   height: 30px;
@@ -91,7 +91,7 @@
   margin-bottom: 20px;
   margin-top: 10px;
   h4 {
-    color: #ffffff;
+    color: rgb(255, 255, 255);
     font-size: 0.95rem;
     font-weight: 600;
     margin: 0 0 12px 0;
@@ -155,7 +155,7 @@
   .tie-percentage {
     font-size: 1.2rem;
     font-weight: 600;
-    color: #cacaca;
+    color: rgb(202, 202, 202);
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
   
@@ -197,37 +197,47 @@
   
   &.recommendation-call {
     background: rgba(76, 175, 79, 0.356);
-    border-left-color: #2ebe33;
+    border-left-color: rgb(46, 190, 51);
     
     .action {
-      color: #31c236;
+      color: rgb(49, 194, 54);
     }
   }
   
+  &.recommendation-bet,
   &.recommendation-raise {
-    background: rgba(255, 193, 7, 0.2);
-    border-left-color: #FFC107;
+    background: rgba(245, 124, 0, 0.2);
+    border-left-color: rgb(245, 124, 0);
     
     .action {
-      color: #FFC107;
+      color: rgb(245, 124, 0);
     }
   }
   
   &.recommendation-fold {
     background: rgba(244, 67, 54, 0.2);
-    border-left-color: #F44336;
+    border-left-color: rgb(244, 67, 54);
     
     .action {
-      color: #F44336;
+      color: rgb(244, 67, 54);
     }
   }
   
   &.recommendation-check {
     background: rgba(33, 150, 243, 0.2);
-    border-left-color: #2196F3;
+    border-left-color: rgb(33, 150, 243);
     
     .action {
-      color: #2196F3;
+      color: rgb(33, 150, 243);
+    }
+  }
+
+  &.recommendation-none {
+    background: rgba(145, 157, 167, 0.26);
+    border-left-color: rgb(145, 157, 167);
+    
+    .action {
+      color: rgb(145, 157, 167);
     }
   }
 }

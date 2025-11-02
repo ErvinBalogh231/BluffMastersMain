@@ -1,4 +1,4 @@
-<div class="card-container" [class.flipped]="!faceUp">
+<div class="card-container" [class.flipped]="!faceUp" [class.winning-card]="isWinningCard">
   <div class="card-inner">
     <div class="card-front" [ngClass]="getSuitColorClass()">
       <div class="corner-info top-left">

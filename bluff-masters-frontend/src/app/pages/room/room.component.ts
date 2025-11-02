@@ -77,7 +77,8 @@ export class RoomComponent implements OnInit {
     this.gameRoomId = this.activatedRoute.snapshot.paramMap.get('roomId')!;
 
     if (this.gameRoomId == 'new') {
-      this.signalRService.createGameRoom();
+      const bigBlindBet = Number(this.activatedRoute.snapshot.queryParamMap.get('bigBlindBet')) || 20;
+      this.signalRService.createGameRoom(bigBlindBet);
     } else {
       this.signalRService.joinGameRoom(this.gameRoomId);
     }
@@ -99,5 +100,12 @@ export class RoomComponent implements OnInit {
       p => p.username === this.roomState!.currentPlayer
     );
     return currentPlayer?.totalBet ?? 0;
+  }
+
+  isActionPanelVisible(): boolean {
+    if (!this.roomState) {
+      return false;
+    }
+    return this.roomState.currentPlayer === this.mePlayer.username && this.roomState.currentGameStage !== 'RoundEnd';
   }
 }

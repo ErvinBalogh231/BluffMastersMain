@@ -16,10 +16,33 @@ import { AuthService } from '../../../../services/auth-service.service';
 export class PlayerCardComponent {
   @Input() player!: Player;
   @Input() isCurrentTurn: boolean = false;
+  @Input() winningHand: Card[] = [];
+  @Input() currentGameStage: string = '';
 
   constructor(private authService: AuthService) { }
 
   isMainPlayer(): boolean {
     return this.authService.currentUser$().username  == this.player.username;
+  }
+
+  shouldShowCards(): boolean {
+    // If not playing, don't show cards (unless it's the main player with assigned cards)
+    if (!this.player.isPlaying) {
+      // For main player, show cards only if they have been assigned (not null/undefined)
+      if (this.isMainPlayer()) {
+        return this.player.cards && this.player.cards.length > 0 && this.player.cards[0] != null;
+      }
+      // For other players, don't show cards
+      return false;
+    }
+    // If playing, show cards normally
+    return true;
+  }
+
+  isWinningCard(card: Card): boolean {
+    if (this.currentGameStage !== 'RoundEnd' || !this.winningHand || this.winningHand.length === 0) {
+      return false;
+    }
+    return this.winningHand.some(wc => wc.suit === card.suit && wc.value === card.value);
   }
 }

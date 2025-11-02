@@ -4,13 +4,15 @@
               [communityCards]="roomState?.cardsOnDeck ?? []"
               [mePlayerHand]="mePlayer.cards"
               [pot]="roomState?.pot ?? 0"
-              [currentPlayer]="roomState?.currentPlayer ?? '' ">
+              [currentPlayer]="roomState?.currentPlayer ?? ''"
+              [currentGameStage]="roomState?.currentGameStage ?? ''"
+              [roundResult]="roomState?.roundResult ?? null">
   </app-table>
 
   <!-- Action panel and Coach Toggle - positioned together at bottom -->
   <div class="bottom-controls-container">
     <div class="action-panel-wrapper">
-      @if (roomState?.currentPlayer === mePlayer.username) {
+      @if (isActionPanelVisible()) {
         <app-action-panel 
           [maxRaise]="mePlayer.chips" 
           [currentBet]="roomState?.currentBet ?? 0"

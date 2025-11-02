@@ -16,7 +16,7 @@
   z-index: 2;
 }
 
-/* 7 hely pozíciója az asztal körül (svg-hez igazítva) */
+// 7 places around the table 
 .seat-3 { left: -80px;  top: 80px; }
 .seat-1 { left: 180px; top: -50px; }
 .seat-2 { right: 60px; top: -50px; }
@@ -31,9 +31,9 @@
   top: 50%;
   width: 48px;
   height: 68px;
-  background: repeating-linear-gradient(135deg, #1a237e, #3949ab 10px, #1a237e 20px);
+  background: repeating-linear-gradient(135deg, rgb(26, 35, 126), rgb(57, 73, 171) 10px, rgb(26, 35, 126) 20px);
   border-radius: 8px;
-  box-shadow: 0 2px 8px #0008;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.533);
   transform: translate(-180px, -50%);
   z-index: 3;
 }
@@ -59,15 +59,15 @@
 .pot-amount {
   font-size: 20px;
   font-weight: bold;
-  color: #ffae00;
-  text-shadow: 0 2px 4px #000000da;
+  color: rgb(255, 174, 0);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.855);
 }
 
 mat-icon {
   font-size: 24px;
   font-weight: bold;
-  color: #ffae00;
-  text-shadow: 0 2px 4px #000000da;
+  color: rgb(255, 174, 0);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.855);
   letter-spacing: 0.5px;
 }
 
@@ -79,4 +79,150 @@ mat-icon {
   gap: 12px;
   transform: translate(-50%, -50%);
   z-index: 4;
+}
+
+// Pot animation to winner
+.pot-display.fly-to-winner {
+  animation: fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+// Seat-specific animations
+.pot-display.fly-to-winner[data-winner-seat="seat-0"] {
+  animation: flyToSeat0 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+.pot-display.fly-to-winner[data-winner-seat="seat-1"] {
+  animation: flyToSeat1 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+.pot-display.fly-to-winner[data-winner-seat="seat-2"] {
+  animation: flyToSeat2 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+.pot-display.fly-to-winner[data-winner-seat="seat-3"] {
+  animation: flyToSeat3 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+.pot-display.fly-to-winner[data-winner-seat="seat-4"] {
+  animation: flyToSeat4 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+.pot-display.fly-to-winner[data-winner-seat="seat-5"] {
+  animation: flyToSeat5 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+.pot-display.fly-to-winner[data-winner-seat="seat-6"] {
+  animation: flyToSeat6 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards, fadeOut 0.5s ease-in 1.5s forwards;
+}
+
+// Keyframes for each seat position
+@keyframes flyToSeat0 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(-30px, 180px) scale(0.7);
+  }
+}
+
+@keyframes flyToSeat1 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(-180px, -200px) scale(0.7);
+  }
+}
+
+@keyframes flyToSeat2 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(80px, -200px) scale(0.7);
+  }
+}
+
+@keyframes flyToSeat3 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(-450px, -80px) scale(0.7);
+  }
+}
+
+@keyframes flyToSeat4 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(-370px, 150px) scale(0.7);
+  }
+}
+
+@keyframes flyToSeat5 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(60px, 150px) scale(0.7);
+  }
+}
+
+@keyframes flyToSeat6 {
+  from {
+    transform: translate(-50%, -120px) scale(1);
+  }
+  to {
+    transform: translate(130px, -40px) scale(0.7);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+// Winning hand display
+.winning-hand-display {
+  position: absolute;
+  left: 50%;
+  bottom: 85px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 5;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, rgba(255, 217, 0, 0.336) 0%, rgba(184, 134, 11, 0.15) 100%);
+  border: 2px solid rgba(255, 215, 0, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+  animation: slideUp 0.5s ease-out;
+}
+
+.winning-hand-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: rgb(255, 215, 0);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }

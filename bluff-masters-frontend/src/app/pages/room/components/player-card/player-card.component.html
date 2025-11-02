@@ -25,10 +25,12 @@
         }
       </div>
     </div>
-    <div class="player-cards">
-      <app-card [card]="player!.cards[0]"></app-card>
-      <app-card [card]="player!.cards[1]"></app-card>
-    </div>
+    @if (shouldShowCards()) {
+      <div class="player-cards">
+        <app-card [card]="player!.cards[0]" [isWinningCard]="isWinningCard(player!.cards[0])"></app-card>
+        <app-card [card]="player!.cards[1]" [isWinningCard]="isWinningCard(player!.cards[1])"></app-card>
+      </div>
+    }
     @if (player!.totalBet > 0) {
       <div class="total-bet-container">
         <img src="bitcoin.svg" alt="Bitcoin" class="total-bet-icon" />

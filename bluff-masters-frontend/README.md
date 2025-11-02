@@ -1,59 +1,148 @@
-# BluffMasters
+# Bluff Masters
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.1.6.
+A comprehensive Angular application for managing and playing bluff-based card games.
 
-## Development server
+## Table of Contents
 
-To start a local development server, run:
+- [Overview](#overview)
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Project Structure](#project-structure)
+- [Configuration](#configuration)
+- [Development](#development)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+- [License](#license)
 
+## Overview
+
+Bluff Masters is an Angular-based web application designed for playing bluff card games with friends. The application provides an intuitive interface and real-time gameplay experience.
+
+## Features
+
+- 🎮 Interactive game interface
+- 👥 Multi-player support
+- 🎨 Modern and responsive UI
+- ⚡ Real-time game updates
+- 📊 Score tracking
+- 🔐 User authentication
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- [Node.js](https://nodejs.org/) (v16.x or higher)
+- [npm](https://www.npmjs.com/) (v8.x or higher)
+- [Angular CLI](https://angular.io/cli) (v15.x or higher)
+
+## Installation
+
+1. Clone the repository:
+```bash
+git clone https://github.com/yourusername/bluff-masters.git
+cd bluff-masters
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the development server:
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+4. Navigate to `http://localhost:4200/`
 
-## Code scaffolding
+## Usage
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Running the Application
 
+```bash
+npm start
+```
+
+### Building for Production
+
+```bash
+npm run build
+```
+
+The build artifacts will be stored in the `dist/` directory.
+
+## Project Structure
+
+```
+bluff-masters/
+├── src/
+│   ├── app/
+│   │   ├── components/
+│   │   ├── services/
+│   │   ├── models/
+│   │   └── app.module.ts
+│   ├── assets/
+│   ├── environments/
+│   └── index.html
+├── angular.json
+├── package.json
+└── README.md
+```
+
+## Configuration
+
+Configuration files are located in `src/environments/`:
+
+- `environment.ts` - Development environment
+- `environment.prod.ts` - Production environment
+
+## Development
+
+### Code Scaffolding
+
+Generate a new component:
 ```bash
 ng generate component component-name
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
+Generate a new service:
 ```bash
-ng generate --help
+ng generate service service-name
 ```
 
-## Building
+## Testing
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+### Unit Tests
 
 ```bash
-ng test
+npm test
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+### End-to-End Tests
 
 ```bash
-ng e2e
+npm run e2e
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Deployment
 
-## Additional Resources
+Build the application for production and deploy the contents of the `dist/` directory to your hosting service.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npm run build --prod
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.

@@ -81,9 +81,9 @@ export class SignalRService {
       .catch(err => console.error('Error while leaving from game room: ' + err));
   }
 
-  async createGameRoom(): Promise<void> {
-    await this.hubConnection?.invoke('CreateGameRoom')
-      .then(() => console.log(`A new game room created`))
+  async createGameRoom(bigBlindBet: number): Promise<void> {
+    await this.hubConnection?.invoke('CreateGameRoom', bigBlindBet)
+      .then(() => console.log(`A new game room created with big blind: ${bigBlindBet}`))
       .catch(err => console.error('Error while creating game room: ' + err));
   }
 

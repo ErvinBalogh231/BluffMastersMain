@@ -7,6 +7,9 @@
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
+
+  min-width: 100%;
+  width: fit-content;
   
   &:hover {
     background: rgba(255, 255, 255, 0.15);
@@ -30,7 +33,7 @@
 .hand-type {
   font-size: 0.9rem;
   font-weight: 500;
-  color: #ffffff;
+  color: rgb(255, 255, 255);
 }
 
 .hand-cards {

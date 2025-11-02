@@ -1,19 +1,24 @@
 <div class="table-wrapper">
   <div class="table-background">
     <img src="poker-table.svg" height="400" width="800" />
+    
     <!-- 7 player seats -->
     @for (player of getArrangedPlayers(); let i = $index; track i) {
     <div class="player-seat seat-{{i}}">
       <app-player-card 
       [player]="getPlayerWithCards(player)" 
-      [isCurrentTurn]="currentPlayer === player.username">
+      [isCurrentTurn]="currentPlayer === player.username"
+      [winningHand]="roundResult?.winningCards ?? []"
+      [currentGameStage]="currentGameStage">
       </app-player-card>
     </div>
     }
 
     <!-- Pot display -->
     @if (pot > 0) {
-    <div class="pot-display">
+    <div class="pot-display" 
+         [class.fly-to-winner]="shouldAnimatePotToWinner()"
+         [attr.data-winner-seat]="getWinnerSeatClass()">
       <img src="bitcoin.svg" alt="Bitcoin" class="pot-icon" />
       <span class="pot-amount">{{ pot }}</span>
       <mat-icon>currency_bitcoin</mat-icon>
@@ -23,8 +28,15 @@
     <!-- Community cards -->
     <div class="community-cards">
       @for (card of communityCards; let i = $index; track i) {
-      <app-card [card]="card"></app-card>
+      <app-card [card]="card" [isWinningCard]="isWinningCard(card)"></app-card>
       }
     </div>
+
+    <!-- Winning hand display -->
+    @if (currentGameStage === 'RoundEnd' && roundResult) {
+      <div class="winning-hand-display">
+        <div class="winning-hand-title">{{ getWinningHandName() }}</div>
+      </div>
+    }
   </div>
 </div>

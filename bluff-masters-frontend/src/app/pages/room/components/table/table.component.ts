@@ -6,6 +6,7 @@ import { CardComponent } from '../card/card.component';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../../services/auth-service.service';
 import { MatIconModule } from '@angular/material/icon';
+import { RoundResult } from '../../../../models/round-result';
 
 @Component({
   selector: 'app-table',
@@ -21,15 +22,62 @@ export class TableComponent {
   @Input() communityCards: Card[] = [];
   @Input() pot: number = 0;
   @Input() currentPlayer: string = '';
+  @Input() currentGameStage: string = '';
+  @Input() roundResult: RoundResult | null = null;
 
   constructor(private authService: AuthService) {}
 
+  isWinningCard(card: Card): boolean {
+    if (this.currentGameStage !== 'RoundEnd' || !this.roundResult) {
+      return false;
+    }
+    return this.roundResult.winningCards.some(wc => wc.suit === card.suit && wc.value === card.value);
+  }
+
+  shouldAnimatePotToWinner(): boolean {
+    return this.currentGameStage === 'RoundEnd' && !!this.roundResult && this.pot > 0;
+  }
+
+  getWinningHandName(): string {
+    if (this.currentGameStage !== 'RoundEnd' || !this.roundResult) return '';
+    
+    const handNames: { [key: string]: string } = {
+      'Nothing': 'High Card',
+      'HighCard': 'High Card',
+      'OnePair': 'One Pair',
+      'TwoPair': 'Two Pair',
+      'ThreeOfAKind': 'Three of a Kind',
+      'Straight': 'Straight',
+      'Flush': 'Flush',
+      'FullHouse': 'Full House',
+      'FourOfAKind': 'Four of a Kind',
+      'StraightFlush': 'Straight Flush',
+      'RoyalFlush': 'Royal Flush'
+    };
+    
+    return handNames[this.roundResult.winningHand] || this.roundResult.winningHand;
+  }
+
+  getWinnerSeatClass(): string {
+    if (this.currentGameStage !== 'RoundEnd' || !this.roundResult) {
+      return '';
+    }
+    
+    const arrangedPlayers = this.getArrangedPlayers();
+    const winnerIndex = arrangedPlayers.findIndex(p => p.username === this.roundResult?.winnerName);
+    const seatClass = `seat-${winnerIndex}`;
+
+    if (winnerIndex === -1) return '';
+
+    return seatClass;
+  }
+
   getPlayerCards(player: Player): Card[] {
-    // Ha a játékos a bejelentkezett felhasználó, akkor mePlayerHand-ből veszi a kártyákat
+    // If the player is the logged-in user, get cards from mePlayerHand
     if (player.username === this.authService.currentUser$().username) {
       return this.mePlayerHand || [];
     }
-    // Különben a player.cards-ból
+    // Otherwise, get cards from player.cards
     return player.cards || [];
   }
 
@@ -70,7 +118,7 @@ export class TableComponent {
       }
     }
     
-    // Kiszűrjük a null értékeket
+    // Filter out null values
     return arrangedPlayers.filter(p => p !== null) as Player[];
   }
 }

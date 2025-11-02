@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { SignalRService } from '../../../../services/signalR.service';
-import { ActionType } from '../../../../enums';
+import { ActionType, GameStage } from '../../../../enums';
 import { PlayerAction } from '../../../../models/dto/player-action.dto';
 
 @Component({

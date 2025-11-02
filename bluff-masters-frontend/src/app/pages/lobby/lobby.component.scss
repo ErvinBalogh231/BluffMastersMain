@@ -16,8 +16,43 @@
 .dashboard-header h1 {
   font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
   font-size: 1.6rem;
-  color: #e9e9e9;
+  color: rgb(233, 233, 233);
   margin: 10px;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.big-blind-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.blind-btn {
+  padding: 8px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(1, 0, 53, 0.6);
+  color: rgb(233, 233, 233);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(60, 58, 181, 0.6);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+  
+  &.active {
+    background: rgb(1, 0, 53);
+    border-color: rgb(255, 215, 0);
+    color: rgb(255, 215, 0);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+  }
 }
 
 /* Custom buttons */
@@ -31,30 +66,30 @@
 }
 
 .primary-btn {
-  background-color: #010035;
+  background-color: rgb(1, 0, 53);
   font-size: 16px;
   font-weight: 500;
-  color: #e9e9e9;
+  color: rgb(233, 233, 233);
 }
 
 .primary-btn:hover {
-  background-color: #3c3ab5;
+  background-color: rgb(60, 58, 181);
 }
 
 .secondary-btn {
-  background-color: #374151;
+  background-color: rgb(55, 65, 81);
   color: white;
 }
 
 .secondary-btn:hover {
-  background-color: #252453;
+  background-color: rgb(37, 36, 83);
 }
 
 /* Table */
 .table-container {
   overflow-x: auto;
   border-radius: 8px;
-  box-shadow: 0 0 15px #00000033;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
 }
 
 table {
@@ -71,20 +106,20 @@ th {
   text-align: left;
   font-size: 1.05rem;
   font-weight: 1000;
-  color: #e9e9e9;
+  color: rgb(233, 233, 233);
 }
 
 tbody tr {
   transition: background 0.2s;
-  background: white;
+  background: rgba(255, 255, 255, 0.836);
 }
 
 tbody tr:nth-child(even) {
-  background: #e5e5e5;
+  background: rgba(229, 229, 229, 0.835);
 }
 
 tbody tr:hover {
-  background: #cad3e0;
+  background: rgb(248, 251, 255);
 }
 
 td {
@@ -92,7 +127,7 @@ td {
   font-size: 0.85rem;
   font-weight: 600;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #1f2937;
+  color: rgb(31, 41, 55);
 }
 
 /* Status */
@@ -104,11 +139,21 @@ td {
 }
 
 .status-badge.open {
-  background: #bbf7d0;
-  color: #166534;
+  background: rgb(119, 223, 155);
+  color: rgb(22, 101, 52);
 }
 
 .status-badge.closed {
-  background: #fecaca;
-  color: #991b1b;
+  background: rgb(254, 202, 202);
+  color: rgb(153, 27, 27);
+}
+
+.status-badge.running {
+  background: rgb(134, 239, 172);
+  color: rgb(20, 83, 45);
+}
+
+.status-badge.waiting {
+  background: rgb(252, 165, 165);
+  color: rgb(127, 29, 29);
 }

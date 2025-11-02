@@ -3,4 +3,5 @@ export interface RoomDetails {
   playerCount: number;
   isRunning: boolean;
   hostUsername: string;
+  bigBlindBet: number;
 }

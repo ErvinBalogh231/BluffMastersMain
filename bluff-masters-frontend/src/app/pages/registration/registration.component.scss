@@ -16,8 +16,8 @@
 }
 
 .reg-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: rgb(255, 255, 255);
+  border: 1px solid rgb(226, 232, 240);
   border-radius: 8px;
   padding: 32px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -35,14 +35,14 @@
 }
 
 .reg-header h2 {
-  color: #1a202c;
+  color: rgb(26, 32, 44);
   font-size: 1.75rem;
   font-weight: 600;
   margin-bottom: 8px;
 }
 
 .reg-header p {
-  color: #718096;
+  color: rgb(113, 128, 150);
   font-size: 14px;
   font-weight: 400;
 }
@@ -60,11 +60,11 @@
 }
 
 .input-wrapper input {
-  background: #ffffff;
-  border: 1px solid #d1d5db;
+  background: rgb(255, 255, 255);
+  border: 1px solid rgb(209, 213, 219);
   border-radius: 6px;
   padding: 12px 16px;
-  color: #1a202c;
+  color: rgb(26, 32, 44);
   font-size: 16px;
   font-weight: 400;
   transition: all 0.2s ease;
@@ -73,14 +73,14 @@
 }
 
 .input-wrapper input:focus {
-  border-color: #3b82f6;
+  border-color: rgb(59, 130, 246);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .input-wrapper input:focus + label,
 .input-wrapper input:valid + label {
   transform: translateY(-32px) scale(0.85);
-  color: #3b82f6;
+  color: rgb(59, 130, 246);
   font-weight: 500;
 }
 
@@ -88,13 +88,13 @@
   position: absolute;
   left: 16px;
   top: 12px;
-  color: #718096;
+  color: rgb(113, 128, 150);
   font-size: 16px;
   font-weight: 400;
   transition: all 0.2s ease;
   pointer-events: none;
   transform-origin: left top;
-  background: #ffffff;
+  background: rgb(255, 255, 255);
   padding: 0 4px;
 }
 
@@ -109,7 +109,7 @@
 
 .reg-btn {
   width: 100%;
-  background: #010035;
+  background: rgb(1, 0, 53);
   border: none;
   border-radius: 6px;
   padding: 12px 24px;
@@ -123,7 +123,7 @@
 }
 
 .reg-btn:hover {
-  background: #00066c;
+  background: rgb(0, 6, 108);
   transform: translateY(-1px);
   box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
 }
@@ -135,7 +135,7 @@
 /* Loading State */
 .reg-btn.loading {
   pointer-events: none;
-  background: #9ca3af;
+  background: rgb(156, 163, 175);
 }
 
 .btn-text {
@@ -167,7 +167,7 @@
 
 /* Error States */
 .error-message {
-  color: #dc2626;
+  color: rgb(220, 38, 38);
   font-size: 12px;
   font-weight: 500;
   margin-top: 6px;
@@ -183,7 +183,7 @@
 }
 
 .form-group.error .input-wrapper input {
-  border-color: #dc2626;
+  border-color: rgb(220, 38, 38);
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
@@ -206,7 +206,7 @@
 .success-icon {
   width: 48px;
   height: 48px;
-  background: #059669;
+  background: rgb(5, 150, 105);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -217,13 +217,13 @@
 }
 
 .success-message h3 {
-  color: #1a202c;
+  color: rgb(26, 32, 44);
   font-size: 1.25rem;
   margin-bottom: 8px;
 }
 
 .success-message p {
-  color: #718096;
+  color: rgb(113, 128, 150);
   font-size: 14px;
 }
 
@@ -233,19 +233,19 @@
 }
 
 .signup-link p {
-  color: #718096;
+  color: rgb(113, 128, 150);
   font-size: 14px;
 }
 
 .signup-link a {
-  color: #3b82f6;
+  color: rgb(59, 130, 246);
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s ease;
 }
 
 .signup-link a:hover {
-  color: #2563eb;
+  color: rgb(37, 99, 235);
 }
 
 /* Animations */
@@ -278,7 +278,7 @@
 }
 
 .avatar-selector h3 {
-  color: #1a202c;
+  color: rgb(26, 32, 44);
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 16px;
@@ -287,7 +287,7 @@
 
 .selected-avatar {
   margin-bottom: 20px;
-  border: 3px solid #3b82f6;
+  border: 3px solid rgb(59, 130, 246);
   border-radius: 50%;
   padding: 4px;
   background: white;
@@ -310,7 +310,7 @@
 .avatar-option {
   width: 50px;
   height: 50px;
-  border: 2px solid #e5e5e5;
+  border: 2px solid rgb(229, 229, 229);
   border-radius: 50%;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -319,12 +319,12 @@
 }
 
 .avatar-option:hover {
-  border-color: #3b82f6;
+  border-color: rgb(59, 130, 246);
   transform: scale(1.05);
 }
 
 .avatar-option.selected {
-  border-color: #3b82f6;
+  border-color: rgb(59, 130, 246);
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 

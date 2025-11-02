@@ -13,10 +13,11 @@ import { Router } from '@angular/router';
 })
 export class LobbyComponent implements OnInit {
   gameRooms: RoomDetails[] = [];
+  selectedBigBlind: number = 20;
+  bigBlindOptions: number[] = [20, 100, 1000];
 
   constructor(
     private signalRService: SignalRService,
-    private authService: AuthService,
     private router: Router
   ) { }
 
@@ -42,8 +43,14 @@ export class LobbyComponent implements OnInit {
     this.signalRService.getGameRoomList();
   }
 
+  selectBigBlind(amount: number): void {
+    this.selectedBigBlind = amount;
+  }
+
   createGameRoom(): void {
-    this.router.navigate(['/room', 'new']);
+    this.router.navigate(['/room', 'new'], {
+      queryParams: { bigBlindBet: this.selectedBigBlind }
+    });
   }
 
   joinGameRoom(roomId: string): void {

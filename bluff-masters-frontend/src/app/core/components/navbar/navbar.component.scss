@@ -2,8 +2,8 @@
 
 .navbar {
   @include mat.toolbar-overrides((
-      container-background-color: #00042c,
-      container-text-color: #cfcfcf
+      container-background-color: rgb(0, 4, 44),
+      container-text-color: rgb(207, 207, 207)
   ));
   position: fixed;
   top: 0;
@@ -39,7 +39,7 @@
 .navbar-balance {
   margin-left: 20px;
   font-weight: 700;
-  color: #ffd700;
+  color: rgb(255, 215, 0);
   display: inline-flex;
   align-items: center;
   font-size: 1.2rem;

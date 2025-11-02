@@ -1,0 +1,4 @@
+- Correct auth logic to handle errors
+- WinPot flow animations
+- Test if multi rooms work
+- Save user s chips to DB

@@ -12,7 +12,8 @@ import { Suit, Value } from '../../../../enums';
 })
 export class CardComponent implements OnChanges {
   @Input() card?: Card;
-  faceUp: boolean = true;
+  @Input() isWinningCard: boolean = false;
+  faceUp: boolean = false;
 
   suitSymbols: Record<Suit, string> = {
     CLUBS: '♣',
@@ -37,10 +38,25 @@ export class CardComponent implements OnChanges {
     ACE: 'A'
   };
 
-  // If the card input changes, update faceUp state
+  // If the card input changes, update faceUp state with animation
   ngOnChanges(changes: SimpleChanges) {
     if (changes['card']) {
-      this.faceUp = !!this.card;
+      const previousCard = changes['card'].previousValue;
+      const currentCard = changes['card'].currentValue;
+      
+      if (currentCard && !previousCard) {
+        // Card gets value for the first time - play flip animation
+        this.faceUp = false;
+        setTimeout(() => {
+          this.faceUp = true;
+        }, 100);
+      } else if (!currentCard && previousCard) {
+        // Card value is removed - flip back to face down
+        this.faceUp = false;
+      } else if (currentCard && previousCard) {
+        // Card value changed (already had a value) - stay face up
+        this.faceUp = true;
+      }
     }
   }
 

@@ -4,8 +4,8 @@
 	align-items: center;
 	gap: 12px;
 	padding: 20px;
-	background: #707eca46;
-  	color: #fff;
+	background: rgba(112, 126, 202, 0.275);
+  	color: rgb(255, 255, 255);
   	padding: 14px 30px;
   	border-radius: 8px;
   	font-size: 16px;
@@ -24,44 +24,56 @@
 	border: none;
 	border-radius: 6px;
 	cursor: pointer;
-	color: #fff;
-	background: #010035;
+	color: rgb(255, 255, 255);
+	background: rgb(1, 0, 53);
 	transition: all 0.3s ease;
 	font-weight: 600;
 }
 
-.action-btn.check-call {
-	background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+.action-btn.check {
+	background: linear-gradient(135deg, rgb(25, 118, 210) 0%, rgb(13, 71, 161) 100%);
+	border: 1px solid rgba(25, 118, 210, 0.3);
+	box-shadow: 0 2px 8px rgba(25, 118, 210, 0.2);
+}
+
+.action-btn.check:hover {
+	background: linear-gradient(135deg, rgb(33, 150, 243) 0%, rgb(25, 118, 210) 100%);
+	box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+	transform: translateY(-2px);
+}
+
+.action-btn.call {
+	background: linear-gradient(135deg, rgb(46, 125, 50) 0%, rgb(27, 94, 32) 100%);
 	border: 1px solid rgba(76, 175, 79, 0.3);
 	box-shadow: 0 2px 8px rgba(76, 175, 79, 0.2);
 }
 
-.action-btn.check-call:hover {
-	background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+.action-btn.call:hover {
+	background: linear-gradient(135deg, rgb(56, 142, 60) 0%, rgb(46, 125, 50) 100%);
 	box-shadow: 0 4px 12px rgba(76, 175, 79, 0.4);
 	transform: translateY(-2px);
 }
 
 .action-btn.fold {
-	background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
+	background: linear-gradient(135deg, rgb(198, 40, 40) 0%, rgb(183, 28, 28) 100%);
 	border: 1px solid rgba(244, 67, 54, 0.3);
 	box-shadow: 0 2px 8px rgba(244, 67, 54, 0.2);
 }
 
 .action-btn.fold:hover {
-	background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+	background: linear-gradient(135deg, rgb(211, 47, 47) 0%, rgb(198, 40, 40) 100%);
 	box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
 	transform: translateY(-2px);
 }
 
 .action-btn.raise {
-	background: linear-gradient(135deg, #f57c00 0%, #e65100 100%);
+	background: linear-gradient(135deg, rgb(245, 124, 0) 0%, rgb(230, 81, 0) 100%);
 	border: 1px solid rgba(255, 152, 0, 0.3);
 	box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
 }
 
 .action-btn.raise:hover {
-	background: linear-gradient(135deg, #fb8c00 0%, #f57c00 100%);
+	background: linear-gradient(135deg, rgb(251, 140, 0) 0%, rgb(245, 124, 0) 100%);
 	box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
 	transform: translateY(-2px);
 }
@@ -82,7 +94,7 @@ input[type="range"] {
 	width: 100%;
 	height: 6px;
 	border-radius: 5px;
-	background: #ddd;
+	background: rgb(221, 221, 221);
 	outline: none;
 	opacity: 0.7;
 	transition: opacity 0.2s;
@@ -101,7 +113,7 @@ input[type="range"]::-webkit-slider-thumb {
 	width: 20px;
 	height: 20px;
 	border-radius: 50%;
-	background: #f9c025;
+	background: rgb(249, 192, 37);
 	cursor: pointer;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
@@ -111,7 +123,7 @@ input[type="range"]::-moz-range-thumb {
 	width: 20px;
 	height: 20px;
 	border-radius: 50%;
-	background: #ffc21a; /* Arany szín */
+	background: rgb(255, 194, 26); /* Arany szín */
 	cursor: pointer;
 	border: none;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
