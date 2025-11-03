@@ -35,7 +35,7 @@
 
 ### Game Features
 - ? Create and join game rooms
-- ? Support for 2-10 players per table
+- ? Support for 2-7 players per table
 - ? Complete Texas Hold'em game stages (PreFlop, Flop, Turn, River, Showdown)
 - ? Betting actions: Fold, Check, Call, Raise, Bet
 - ? Automatic small and big blind management

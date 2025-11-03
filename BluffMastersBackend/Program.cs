@@ -17,14 +17,19 @@ builder.Host.UseSerilog((hostingContext, loggerConfiguration) => loggerConfigura
     .ReadFrom.Configuration(hostingContext.Configuration));
 builder.Logging.ClearProviders();
 
-// Frontend CORS
+// Frontend CORS - Updated for Docker
 builder.Services.AddCors(o =>
 {
     o.AddPolicy("MyPolicy", p => p
-        .WithOrigins("http://localhost:4200")
+        .WithOrigins(
+            "http://localhost:4200",      // Development
+            "http://localhost",            // Docker frontend
+            "http://localhost:80"          // Docker frontend with port
+        )
         .AllowAnyHeader()
+        .AllowAnyMethod()
         .AllowCredentials()
-        );
+    );
 });
 
 builder.Services.AddControllers();
@@ -90,5 +95,23 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Auto-migrate database on startup (Production)
+if (app.Environment.IsProduction())
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        try
+        {
+            dbContext.Database.Migrate();
+            Log.Information("Database migration completed successfully");
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Error during database migration");
+        }
+    }
+}
 
 app.Run();

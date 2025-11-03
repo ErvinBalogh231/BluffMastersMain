@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: bluffmasters-db
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Admin@231#
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - bluffmasters-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Admin@231#" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bluffmasters-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__ApplicationDbContext=Server=sqlserver;Database=BluffMastersDB;User Id=sa;Password=Admin@231#;TrustServerCertificate=True;MultipleActiveResultSets=true
+      - Jwt__Secret=your-super-secret-key-minimum-32-characters-long-for-production
+      - Jwt__Issuer=BluffMastersAPI
+      - Jwt__ExpirationInMinutes=60
+    ports:
+      - "5000:80"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - bluffmasters-network
+    restart: unless-stopped
+
+networks:
+  bluffmasters-network:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
