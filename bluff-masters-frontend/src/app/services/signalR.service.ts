@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, IHttpConnectionOptions } from '@microsoft/signalr';
 import { PlayerAction } from '../models/dto/player-action.dto';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +18,7 @@ export class SignalRService {
       };
 
       this.hubConnection = new HubConnectionBuilder()
-        .withUrl('https://localhost:7153/gameHub', options)
+        .withUrl(environment.signalRUrl, options)
         .withAutomaticReconnect()
         .build();
       console.log('SignalR connection built');

@@ -7,8 +7,9 @@ import { AuthResponse } from '../models/dto/auth-response.dto';
 import { UserInfoResponse } from '../models/dto/user-info-response.dto';
 import { User } from '../models/user';
 import { RegistrationData } from '../models/dto/registration-data.dto';
+import { environment } from '../../environments/environment';
 
-const API_BASE_URL = 'https://localhost:7153/';
+const API_BASE_URL = environment.apiUrl + '/';
 
 @Injectable({ 
   providedIn: 'root' 
@@ -96,19 +97,6 @@ export class AuthService {
           this.fetchUserInfo().subscribe();
         }
       });
-    }
-  }
-
-  private getToken(): string | null {
-    return sessionStorage.getItem('token');
-  }
-
-  private decodeToken(token: string): any {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload;
-    } catch (e) {
-      return null;
     }
   }
 }
