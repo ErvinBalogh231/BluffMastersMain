@@ -40,3 +40,8 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+HandAnalysis.pseudo
+DecisionTree.md
+HandImprovementPot.pseudo
+HandQuality.pseudo
+MonteCarlo.pseudo

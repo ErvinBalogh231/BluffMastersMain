@@ -2,7 +2,6 @@ import { HandAnalysisRow } from '../models/live-coach/hand-analysis-row';
 import { Recommendation } from '../models/live-coach/recommendation';
 import { Player } from '../models/player';
 import { RoomState } from '../models/dto/room-state.dto';
-import { HandEvaluator } from './hand-evaluator';
 import { Hand } from '../enums';
 
 /**

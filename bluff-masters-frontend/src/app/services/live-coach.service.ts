@@ -52,13 +52,13 @@ export class LiveCoachService {
     // Ensure pre-flop data is loaded before analyzing
     await this.ensureDataLoaded();
 
-    // Lehetséges jövőbeli kezek valószínűségeinek számítása
+    // Calculating the probabilities of possible future hands
     const handAnalysis = this.getPossibleHandsProbabilities(mePlayer.cards, roomState);
 
     // Winning chance with Monte Carlo
     const { winningChance, tieChance } = this.estimateWinningChance(mePlayer.cards, roomState);
 
-    // Ajánlás generálása a jelenlegi helyzet alapján
+          // Generating recommendation based on the current situation
     const recommendation = RecommendationGenerator.generateRecommendation(handAnalysis, winningChance, tieChance, mePlayer, roomState);
 
     return { handAnalysis, recommendation, winningChance, tieChance };
