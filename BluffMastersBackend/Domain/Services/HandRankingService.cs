@@ -5,7 +5,7 @@ namespace BluffMasters.Domain.Services
 {
     public static class HandRankingService
     {
-        public static RoundResult GetWinner(List<Player> players, List<Card> communityCards)
+        public static RoundResult GetRoundResult(List<Player> players, List<Card> communityCards)
         {
             if (players == null || players.Count == 0)
                 return new RoundResult();

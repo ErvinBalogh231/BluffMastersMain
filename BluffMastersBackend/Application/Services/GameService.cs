@@ -120,7 +120,7 @@ namespace BluffMasters.Application.Services
         }
         #endregion Game Lobby Management
 
-        #region Game Management
+        #region Game Room Management
         public List<Card> GetPlayerHand(string gameRoomId, string playerName)
         {
             if (_gameRooms.TryGetValue(gameRoomId, out var roomService))
@@ -150,7 +150,7 @@ namespace BluffMasters.Application.Services
                 }
             }
         }
-        #endregion Game Management
+        #endregion Game Room Management
 
         #region Utility Methods
         public List<RoomDetails> GetGameRoomList()

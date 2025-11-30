@@ -164,7 +164,7 @@ namespace BluffMasters.Domain.Services
                 // If all players folded or end of the round -> check winner and set to RoundEnd stage
                 if (GameStage == GameStage.Showdown || PlayersPlaying.Count < 2)
                 {
-                    RoundResult = HandRankingService.GetWinner(PlayersPlaying, CardsOnDeck);
+                    RoundResult = HandRankingService.GetRoundResult(PlayersPlaying, CardsOnDeck);
                     Player winner = PlayersPlaying.First(p => p.Username == RoundResult.WinnerName);
                     winner.Chips += Pot;
                     GameStage = GameStage.RoundEnd;
