@@ -1,0 +1,42 @@
+﻿import { Component, Input } from '@angular/core';
+import { Player } from '../../../../models/player';
+import { Card } from '../../../../models/card';
+import { PlayerCardComponent } from '../player-card/player-card.component';
+import { CardComponent } from '../card/card.component';
+
+@Component({
+  selector: 'app-table',
+  standalone: true,
+  imports: [PlayerCardComponent, CardComponent],
+  templateUrl: './table.component.html',
+  styleUrl: './table.component.scss'
+})
+export class TableComponent {
+  @Input() players: Player[] = [];
+  @Input() currentUserName: string = '';
+  @Input() communityCards: Card[] = [];
+
+  get playerSeats(): (Player | null)[] {
+    // 7 hely, az első (4. index) a belépett user, a többi körbe
+    const seats: (Player | null)[] = Array(7).fill(null);
+    if (!this.players.length) return seats;
+    // Saját játékos
+    const selfIdx = this.players.findIndex(p => p.username === this.currentUserName);
+    if (selfIdx !== -1) {
+      seats[3] = this.players[selfIdx];
+      // Többi játékos kiosztása az asztal körül (saját után, körbe)
+      let pos = 4;
+      for (let i = 1; i < this.players.length; ++i) {
+        const idx = (selfIdx + i) % this.players.length;
+        seats[pos % 7] = this.players[idx];
+        pos++;
+      }
+    } else {
+      // Ha nincs saját játékos, csak sorban
+      for (let i = 0; i < Math.min(this.players.length, 7); ++i) {
+        seats[i] = this.players[i];
+      }
+    }
+    return seats;
+  }
+}

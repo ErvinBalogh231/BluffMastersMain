@@ -1,0 +1,16 @@
+<div class="card-container" [class.flipped]="!faceUp" [class.winning-card]="isWinningCard">
+  <div class="card-inner">
+    <div class="card-front" [ngClass]="getSuitColorClass()">
+      <div class="corner-info top-left">
+        <span class="card-value">{{ valueSymbol }}</span>
+        <span class="card-suit-small">{{ suitSymbol }}</span>
+      </div>
+      <div class="center-suit">
+        <span class="card-suit-large">{{ suitSymbol }}</span>
+      </div>
+    </div>
+    <div class="card-back">
+      <img src="/card-back.png" alt="Card back" class="card-back-image">
+    </div>
+  </div>
+</div>

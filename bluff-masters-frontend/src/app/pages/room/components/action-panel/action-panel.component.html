@@ -1,0 +1,24 @@
+<div class="action-panel">
+    
+  <div class="actions">
+    <button 
+      class="action-btn" 
+      [class.check]="checkOrCall === 'Check'"
+      [class.call]="checkOrCall === 'Call'"
+      (click)="sendPlayerAction('Check')">{{ checkOrCall }}</button>
+    <button class="action-btn raise" (click)="sendPlayerAction('Raise')">{{ raiseOrBet }}</button>
+    <button class="action-btn fold" (click)="sendPlayerAction('Fold')">Fold</button>
+  </div>
+
+  <div class="raise-control">
+    <label for="raiseRange">{{ raiseOrBet }}: {{ betInput }} / {{ maxRaise }}</label>
+    <input 
+      id="raiseRange" 
+      type="range" 
+      [min]="minBet" 
+      [max]="maxRaise" 
+      [value]="betInput" 
+      (input)="onSliderChange($event)">
+  </div>
+
+</div>

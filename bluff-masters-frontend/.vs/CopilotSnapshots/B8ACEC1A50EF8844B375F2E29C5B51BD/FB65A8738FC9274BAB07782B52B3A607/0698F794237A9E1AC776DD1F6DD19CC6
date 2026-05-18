@@ -1,0 +1,22 @@
+﻿<div class="table-wrapper">
+  <div class="table-background">
+    <img src="poker-table.svg" height="400" width="800" />
+    <!-- 7 játékos hely pozíciózva -->
+    @for (player of playerSeats; let i = index) {
+      <div class="player-seat seat-{{i}}" *ngIf="player">
+        <app-player-card [player]="player" [ngClass]="{'main-player': i === 3}"></app-player-card>
+      </div>
+    }
+    <!-- Pakli (deck) vizuális elem -->
+    <div class="deck"></div>
+    <!-- 5 közös kártya -->
+    <div class="community-cards">
+      @for (card of communityCards; let i = index) {
+        <app-card [card]="card"></app-card>
+      }
+      @for (_ of [].constructor(5 - communityCards.length)) {
+        <app-card></app-card>
+      }
+    </div>
+  </div>
+</div>

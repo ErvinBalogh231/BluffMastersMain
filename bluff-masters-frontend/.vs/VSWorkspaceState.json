@@ -1,0 +1,15 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\src",
+    "\\src\\app",
+    "\\src\\app\\models",
+    "\\src\\app\\models\\dto",
+    "\\src\\app\\pages",
+    "\\src\\app\\pages\\room",
+    "\\src\\app\\pages\\room\\components",
+    "\\src\\app\\pages\\room\\components\\table"
+  ],
+  "SelectedNode": "\\src\\app\\enums.ts",
+  "PreviewInSolutionExplorer": false
+}

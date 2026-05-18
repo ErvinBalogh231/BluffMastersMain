@@ -1,0 +1,122 @@
+.card-container {
+  width: 60px;
+  height: 83px;
+  perspective: 600px;
+  display: inline-block;
+  margin: 4px;
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.card-container.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  background: white;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.302);
+}
+
+.card-back-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.card-front {
+  background: rgb(255, 255, 255);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.337), 
+              0 1px 4px rgba(0, 0, 0, 0.761);
+}
+
+.corner-info {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.top-left {
+  top: 8px;
+  left: 8px;
+}
+
+.card-value {
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.card-suit-small {
+  font-size: 1rem;
+  margin-top: 2px;
+}
+
+.center-suit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  bottom: 0;
+  right: 11px;
+}
+
+.card-suit-large {
+  font-size: 3.6rem;
+  font-weight: bold;
+}
+
+/* Szín osztályok */
+.red-suit .card-value,
+.red-suit .card-suit-small,
+.red-suit .card-suit-large {
+  color: rgb(211, 47, 47);
+}
+
+.black-suit .card-value,
+.black-suit .card-suit-small,
+.black-suit .card-suit-large {
+  color: rgb(14, 14, 14);
+}
+
+.card-container.winning-card .card-front {
+  border: 3px solid rgb(255, 215, 0);
+  box-shadow: 0 0 15px 3px rgba(255, 215, 0, 0.6), 1px 1px 1px 1px rgba(0, 0, 0, 0.388);
+  animation: winningGlow 2s ease-in-out infinite;
+}
+
+@keyframes winningGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px 3px rgba(255, 215, 0, 0.6), 1px 1px 1px 1px rgba(0, 0, 0, 0.388);
+  }
+  50% {
+    box-shadow: 0 0 25px 5px rgba(255, 215, 0, 0.902), 1px 1px 1px 1px rgba(0, 0, 0, 0.388);
+  }
+}

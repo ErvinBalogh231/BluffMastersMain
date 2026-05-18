@@ -1,0 +1,28 @@
+﻿@use '@angular/material' as mat;
+
+.navbar {
+  @include mat.toolbar-overrides((
+      container-background-color: #010035,
+      container-text-color: #cfcfcf
+  ));
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.example-spacer {
+  flex: 1 1 auto;
+}
+
+.exit-icon {
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.navbar-font {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+}

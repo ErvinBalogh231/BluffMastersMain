@@ -1,0 +1,18 @@
+﻿<mat-toolbar class="navbar">
+  <span class="navbar-font">Bluff Masters</span>
+  <span class="example-spacer"></span>
+  @if (userSignal() && userSignal().username) {
+    @if (userSignal().avatarUrl) {
+      <img [src]="userSignal().avatarUrl" alt="avatar" class="navbar-avatar" width="32" height="32" />
+    }
+    <span class="navbar-font">{{ userSignal().username }}</span>
+    <span class="navbar-balance">
+    {{ userSignal().accountBalance }}
+    <mat-icon>account_balance_wallet</mat-icon>
+  </span>
+  <span class="example-spacer"></span>
+  }
+  <button matIconButton class="exit-icon" aria-label="Example icon-button with share icon">
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>

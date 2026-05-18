@@ -1,0 +1,243 @@
+.live-coach-panel {
+  position: fixed;
+  top: 80px;
+  right: 60px;
+  width: 380px;
+  max-height: 80vh;
+  background: rgba(112, 126, 202, 0.275);
+  border: 2px solid rgba(136, 154, 255, 0.275);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+  overflow: hidden;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.coach-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgb(1, 0, 53);
+  color: rgb(255, 255, 255);
+  
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: rgb(0, 0, 0);
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}
+
+.coach-content {
+  padding: 0 20px 20px;
+  overflow-y: auto;
+  max-height: calc(80vh - 80px);
+  
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+.current-hand-section,
+.hand-analysis-section,
+.win-chance-section,
+.recommendation-section {
+  margin-bottom: 20px;
+  margin-top: 10px;
+  h4 {
+    color: rgb(255, 255, 255);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 12px 0;
+    letter-spacing: 0.5px;
+  }
+}
+
+.current-hand {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  
+  ::ng-deep .card {
+    width: 40px;
+    height: 56px;
+  }
+}
+
+.hand-analysis {
+  max-height: 200px;
+  overflow-y: auto;
+  
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 2px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+  }
+}
+
+.win-chance-section {
+  .win-chance-display {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  
+  .percentage-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 12px;
+  }
+  
+  .win-percentage {
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: color 0.5s ease-out;
+  }
+  
+  .tie-percentage {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: rgb(202, 202, 202);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  .win-chance-bar {
+    width: 100%;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .win-chance-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.5s ease-out, background 0.5s ease-out;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.recommendation {
+  padding: 12px 16px;
+  border-radius: 8px;
+  border-left: 4px solid;
+  
+  .action {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .reason {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    line-height: 1.4;
+  }
+  
+  &.recommendation-call {
+    background: rgba(76, 175, 79, 0.356);
+    border-left-color: rgb(46, 190, 51);
+    
+    .action {
+      color: rgb(49, 194, 54);
+    }
+  }
+  
+  &.recommendation-bet,
+  &.recommendation-raise {
+    background: rgba(245, 124, 0, 0.2);
+    border-left-color: rgb(245, 124, 0);
+    
+    .action {
+      color: rgb(245, 124, 0);
+    }
+  }
+  
+  &.recommendation-fold {
+    background: rgba(244, 67, 54, 0.2);
+    border-left-color: rgb(244, 67, 54);
+    
+    .action {
+      color: rgb(244, 67, 54);
+    }
+  }
+  
+  &.recommendation-check {
+    background: rgba(33, 150, 243, 0.2);
+    border-left-color: rgb(33, 150, 243);
+    
+    .action {
+      color: rgb(33, 150, 243);
+    }
+  }
+
+  &.recommendation-none {
+    background: rgba(145, 157, 167, 0.26);
+    border-left-color: rgb(145, 157, 167);
+    
+    .action {
+      color: rgb(145, 157, 167);
+    }
+  }
+}

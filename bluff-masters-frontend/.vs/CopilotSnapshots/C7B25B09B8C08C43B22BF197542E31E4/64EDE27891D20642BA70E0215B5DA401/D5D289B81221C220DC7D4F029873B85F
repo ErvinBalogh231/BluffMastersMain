@@ -1,0 +1,37 @@
+﻿<div class="room-container">
+  <app-table [players]="roomState?.playersInRoom ?? []" 
+              [mePlayerName]="mePlayer.username"
+              [communityCards]="roomState?.cardsOnDeck ?? []"
+              [mePlayerHand]="mePlayer.cards"
+              [pot]="roomState?.pot ?? 0">
+  </app-table>
+
+  <!-- Action panel and Coach Toggle - positioned together at bottom -->
+  <div class="bottom-controls-container">
+    <div class="action-panel-wrapper">
+      @if (roomState?.currentPlayer === mePlayer.username) {
+        <app-action-panel [maxRaise]="mePlayer.chips" [currentBet]="roomState?.currentBet ?? 0"></app-action-panel>
+      } @else {
+        <div class="action-spacer">Waiting for other players...</div>
+      }
+    </div>
+    
+    <!-- Live Coach Toggle Button -->
+    <button class="coach-toggle-btn" 
+            (click)="toggleLiveCoach()" 
+            [class.active]="showLiveCoach"
+            title="Toggle Live Coach">
+      🤖
+    </button>
+  </div>
+
+  <!-- Live Coach Panel -->
+  @if (showLiveCoach && roomState) {
+    <app-live-coach 
+      [mePlayer]="mePlayer"
+      [communityCards]="roomState.cardsOnDeck"
+      [roomState]="roomState"
+      (close)="closeLiveCoach()">
+    </app-live-coach>
+  }
+</div>

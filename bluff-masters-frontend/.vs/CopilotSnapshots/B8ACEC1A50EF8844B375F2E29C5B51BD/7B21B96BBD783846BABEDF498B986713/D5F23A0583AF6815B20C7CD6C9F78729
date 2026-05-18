@@ -1,0 +1,62 @@
+﻿.player-card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #23234b;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  padding: 16px 20px;
+  min-width: 220px;
+  margin: 8px;
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.player-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-right: 12px;
+  border: 2px solid #ffd700;
+  background: #fff;
+}
+
+.player-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-name {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #fff;
+}
+
+.player-chips {
+  color: #ffd700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.player-raise {
+  color: #ff5252;
+  font-size: 0.95rem;
+}
+
+.player-action {
+  color: #90caf9;
+  font-size: 0.95rem;
+}
+
+.player-cards {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

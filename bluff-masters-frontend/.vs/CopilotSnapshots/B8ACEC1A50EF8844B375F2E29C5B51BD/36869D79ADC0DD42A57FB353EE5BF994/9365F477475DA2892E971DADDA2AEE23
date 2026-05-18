@@ -1,0 +1,51 @@
+﻿@use '@angular/material' as mat;
+
+.navbar {
+  @include mat.toolbar-overrides((
+      container-background-color: #010035,
+      container-text-color: #cfcfcf
+  ));
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.example-spacer {
+  flex: 1 1 auto;
+}
+
+.exit-icon {
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.navbar-font {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+}
+
+.navbar-avatar {
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  width: 32px;
+  height: 32px;
+}
+
+.navbar-balance {
+  margin-left: 12px;
+  font-weight: 500;
+  color: #ffd700;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 1rem;
+}
+
+.navbar-balance mat-icon {
+  vertical-align: middle;
+  font-size: 18px;
+}

@@ -1,0 +1,15 @@
+﻿<div class="player-card-container">
+  <div class="player-info">
+    <img [src]="player.avatarUrl" alt="avatar" class="player-avatar" />
+    <div class="player-meta">
+      <span class="player-name">{{ player.username }}</span>
+      <span class="player-chips">{{ player.chips | number:'1.0-0' }} <mat-icon>account_balance_wallet</mat-icon></span>
+      <span *ngIf="raiseAmount && raiseAmount > 0" class="player-raise">Emelés: {{ raiseAmount }}</span>
+      <span *ngIf="lastAction" class="player-action">Utolsó akció: {{ lastAction }}</span>
+    </div>
+  </div>
+  <div class="player-cards">
+    <app-card [card]="player.cards[0]"></app-card>
+    <app-card [card]="player.cards[1]"></app-card>
+  </div>
+</div>

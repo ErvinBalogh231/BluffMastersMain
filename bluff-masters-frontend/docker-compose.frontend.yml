@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  # Angular Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bluffmasters-frontend
+    ports:
+      - "80:80"
+    environment:
+      - API_URL=http://localhost:5000
+    networks:
+      - bluffmasters-network
+    restart: unless-stopped
+
+networks:
+  bluffmasters-network:
+    driver: bridge

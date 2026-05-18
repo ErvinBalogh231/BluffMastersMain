@@ -1,0 +1,13 @@
+<div class="hand-row">
+  <div class="hand-info">
+    <div class="hand-name-section">
+      <span class="hand-type">{{ displayHandType }}</span>
+      <span class="hand-percentage" [style.color]="getPercentageColor()">{{ chancePercentage.toFixed(1) }}%</span>
+    </div>
+    <div class="hand-cards">
+      @for (out of outs; track out.suit + out.value) {
+        <app-card [card]="out"></app-card>
+      }
+    </div>
+  </div>
+</div>
