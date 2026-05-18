@@ -1,0 +1,20 @@
+# Directories
+**/bin/
+**/obj/
+**/out/
+**/logs/
+**/.vs/
+**/.vscode/
+
+# Files
+*.md
+*.log
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# Build artifacts
+**/node_modules/
+**/dist/
